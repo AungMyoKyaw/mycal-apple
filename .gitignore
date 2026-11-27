@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode & SwiftPM
+DerivedData/
+build/
+*.xcuserdata
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+.swiftpm/
+Packages/MyCalCore/.build/
+
+# XcodeGen generated project (regenerate with `xcodegen generate`)
+MyCal.xcodeproj/
+
+# FigCraft generated intermediates
+design/commands.json
+design/run.jsonl
