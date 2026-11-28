@@ -2,7 +2,15 @@ import Foundation
 import SwiftUI
 
 public enum SharedSuite {
-    public static let appGroupID = "group.com.aungmyokyaw.mycal"
+    public static let appGroupID: String = {
+        #if os(macOS)
+        if let configured = Bundle.main.object(forInfoDictionaryKey: "MyCalAppGroupID") as? String,
+           !configured.isEmpty, !configured.hasPrefix(".") {
+            return configured
+        }
+        #endif
+        return "group.com.aungmyokyaw.mycal"
+    }()
 
     public static var defaults: UserDefaults {
         UserDefaults(suiteName: appGroupID) ?? .standard

@@ -1,0 +1,238 @@
+name: Release (All Apple Platforms)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: 'CFBundleShortVersionString (e.g. 1.0.0; defaults to tag or 1.0.0)'
+        required: false
+        default: ''
+      build_number:
+        description: 'CFBundleVersion (defaults to github.run_number)'
+        required: false
+        default: ''
+      upload_to_app_store:
+        description: 'Upload signed builds to App Store Connect'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-apple:
+    runs-on: xcode-27
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Select latest Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Selecting $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
+      - name: Resolve Version & Build Number
+        run: |
+          if [ -n "${{ inputs.marketing_version }}" ]; then
+            VERSION="${{ inputs.marketing_version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION="1.0.0"
+          fi
+          BUILD_NUM="${{ inputs.build_number }}"
+          if [ -z "$BUILD_NUM" ]; then
+            BUILD_NUM="${GITHUB_RUN_NUMBER}"
+          fi
+          echo "MARKETING_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CURRENT_PROJECT_VERSION=$BUILD_NUM" >> "$GITHUB_ENV"
+          echo "Version: $VERSION ($BUILD_NUM)"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Run MyCalCore Unit Tests
+        run: swift test --package-path Packages/MyCalCore
+
+      - name: Configure Signing & Generate Xcode Project
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          if [ -n "$APPLE_TEAM_ID" ]; then
+            echo "DEVELOPMENT_TEAM = $APPLE_TEAM_ID" > Signing.xcconfig
+          fi
+          xcodegen generate
+
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8_BASE64" ]; then
+            mkdir -p "$HOME/.appstoreconnect/private_keys"
+            ASC_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+            echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$ASC_KEY_PATH"
+            chmod 600 "$ASC_KEY_PATH"
+            echo "ASC_KEY_PATH=$ASC_KEY_PATH" >> "$GITHUB_ENV"
+            echo "HAS_ASC_AUTH=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ASC API credentials not configured; skipping App Store Connect upload."
+            echo "HAS_ASC_AUTH=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Archive & Upload iOS + watchOS (App Store Connect)
+        if: env.HAS_ASC_AUTH == 'true' && (github.event_name != 'workflow_dispatch' || inputs.upload_to_app_store == true)
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/archives" "$RUNNER_TEMP/export-ios"
+          xcodebuild archive \
+            -project MyCal.xcodeproj \
+            -scheme MyCaliOS \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/archives/MyCaliOS.xcarchive" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          cat > "$RUNNER_TEMP/ExportOptions-iOS.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/archives/MyCaliOS.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export-ios" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-iOS.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Archive & Upload macOS (Mac App Store)
+        if: env.HAS_ASC_AUTH == 'true' && (github.event_name != 'workflow_dispatch' || inputs.upload_to_app_store == true)
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/archives" "$RUNNER_TEMP/export-macos"
+          xcodebuild archive \
+            -project MyCal.xcodeproj \
+            -scheme MyCalMac \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -archivePath "$RUNNER_TEMP/archives/MyCalMac.xcarchive" \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          cat > "$RUNNER_TEMP/ExportOptions-macOS.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/archives/MyCalMac.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export-macos" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-macOS.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Package macOS Universal ZIP for GitHub Release
+        run: |
+          mkdir -p dist
+          if [ -d "$RUNNER_TEMP/archives/MyCalMac.xcarchive/Products/Applications/MyCalMac.app" ]; then
+            APP_DIR="$RUNNER_TEMP/archives/MyCalMac.xcarchive/Products/Applications/MyCalMac.app"
+          else
+            xcodebuild build \
+              -project MyCal.xcodeproj \
+              -scheme MyCalMac \
+              -configuration Release \
+              -destination 'generic/platform=macOS' \
+              -derivedDataPath DerivedData \
+              ARCHS="arm64 x86_64" \
+              ONLY_ACTIVE_ARCH=NO \
+              CODE_SIGNING_ALLOWED=NO
+            APP_DIR="DerivedData/Build/Products/Release/MyCalMac.app"
+          fi
+          ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "dist/MyCal-macOS-${MARKETING_VERSION}.zip"
+          shasum -a 256 "dist/MyCal-macOS-${MARKETING_VERSION}.zip" > "dist/SHA256SUMS.txt"
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: MyCal-${{ env.MARKETING_VERSION }}-build-${{ env.CURRENT_PROJECT_VERSION }}
+          path: dist/*
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: |
+            dist/MyCal-macOS-*.zip
+            dist/SHA256SUMS.txt
+
+      - name: Cleanup Secrets
+        if: always()
+        run: |
+          rm -f "$ASC_KEY_PATH" Signing.xcconfig

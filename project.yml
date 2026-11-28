@@ -15,7 +15,9 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     CODE_SIGN_STYLE: Automatic
-    CODE_SIGN_ENTITLEMENTS: Shared/MyCal.entitlements
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SUPPORTS_MACCATALYST: NO
 packages:
   MyCalCore:
     path: Packages/MyCalCore
@@ -33,10 +35,16 @@ targets:
       path: Apps/MyCalMac/Info.plist
       properties:
         CFBundleDisplayName: MyCal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        ITSAppUsesNonExemptEncryption: false
+        MyCalAppGroupID: $(DEVELOPMENT_TEAM).group.com.aungmyokyaw.mycal
         NSCalendarsFullAccessUsageDescription: MyCal displays your Apple Calendar events alongside Myanmar dates and lets you quick-add events.
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.macos
+        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal
+        CODE_SIGN_ENTITLEMENTS: Shared/MyCalMac.entitlements
         CODE_SIGNING_ALLOWED: YES
 
   MyCalMacWidgets:
@@ -52,11 +60,15 @@ targets:
     info:
       path: Apps/MyCalMacWidgets/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        MyCalAppGroupID: $(DEVELOPMENT_TEAM).group.com.aungmyokyaw.mycal
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.macos.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.widgets
+        CODE_SIGN_ENTITLEMENTS: Shared/MyCalMacWidgets.entitlements
         CODE_SIGNING_ALLOWED: YES
 
   MyCaliOS:
@@ -68,15 +80,31 @@ targets:
     dependencies:
       - package: MyCalCore
       - target: MyCaliOSWidgets
+      - target: MyCalWatch
+        embed: true
     info:
       path: Apps/MyCaliOS/Info.plist
       properties:
         CFBundleDisplayName: MyCal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
         NSCalendarsFullAccessUsageDescription: MyCal displays your Apple Calendar events alongside Myanmar dates and lets you quick-add events.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.ios
+        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal
+        CODE_SIGN_ENTITLEMENTS: Shared/MyCal.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGNING_ALLOWED: YES
 
   MyCaliOSWidgets:
@@ -92,11 +120,15 @@ targets:
     info:
       path: Apps/MyCaliOSWidgets/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.ios.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.widgets
+        CODE_SIGN_ENTITLEMENTS: Shared/MyCal.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGNING_ALLOWED: YES
 
   MyCalWatch:
@@ -115,11 +147,16 @@ targets:
       path: Apps/MyCalWatch/Info.plist
       properties:
         CFBundleDisplayName: MyCal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
-        WKWatchOnly: true
+        WKRunsIndependentlyOfCompanionApp: true
+        WKCompanionAppBundleIdentifier: com.aungmyokyaw.mycal
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.watchos
+        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.watchkitapp
+        CODE_SIGN_ENTITLEMENTS: Shared/MyCal.entitlements
         CODE_SIGNING_ALLOWED: YES
 
   MyCalWatchWidgets:
@@ -135,11 +172,14 @@ targets:
     info:
       path: Apps/MyCalWatchWidgets/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.watchos.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.watchkitapp.widgets
+        CODE_SIGN_ENTITLEMENTS: Shared/MyCal.entitlements
         CODE_SIGNING_ALLOWED: YES
 
 schemes:

@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: xcode-27
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Select latest Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Selecting $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Run MyCalCore Unit Tests
+        run: swift test --package-path Packages/MyCalCore
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build macOS (App + Widgets)
+        run: |
+          xcodebuild build \
+            -project MyCal.xcodeproj \
+            -scheme MyCalMac \
+            -destination 'platform=macOS' \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build iOS (App + Widgets + Embedded watchOS)
+        run: |
+          xcodebuild build \
+            -project MyCal.xcodeproj \
+            -scheme MyCaliOS \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build watchOS (App + Complications)
+        run: |
+          xcodebuild build \
+            -project MyCal.xcodeproj \
+            -scheme MyCalWatch \
+            -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO
