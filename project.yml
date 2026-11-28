@@ -11,6 +11,9 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ZSQUH7GKC5
+    CODE_SIGN_ENTITLEMENTS: Shared/MyCal.entitlements
 packages:
   MyCalCore:
     path: Packages/MyCalCore
@@ -32,7 +35,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.macos
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED: YES
 
   MyCalMacWidgets:
     type: app-extension
@@ -52,7 +55,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.macos.widgets
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED: YES
 
   MyCaliOS:
     type: application
@@ -72,7 +75,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.ios
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED: YES
 
   MyCaliOSWidgets:
     type: app-extension
@@ -92,7 +95,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.ios.widgets
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED: YES
 
   MyCalWatch:
     type: application
@@ -114,7 +117,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.watchos
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED: YES
 
   MyCalWatchWidgets:
     type: app-extension
@@ -134,4 +137,4 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.watchos.widgets
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_ALLOWED: YES
