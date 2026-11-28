@@ -5,6 +5,9 @@ options:
     macOS: "15.0"
     iOS: "18.0"
     watchOS: "11.0"
+configFiles:
+  Debug: Base.xcconfig
+  Release: Base.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -12,7 +15,6 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     CODE_SIGN_STYLE: Automatic
-    DEVELOPMENT_TEAM: ZSQUH7GKC5
     CODE_SIGN_ENTITLEMENTS: Shared/MyCal.entitlements
 packages:
   MyCalCore:

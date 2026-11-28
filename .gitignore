@@ -24,3 +24,12 @@ MyCal.xcodeproj/
 # FigCraft generated intermediates
 design/commands.json
 design/run.jsonl
+
+# Secrets, keys & local signing
+.env*
+!.env.example
+*.p12
+*.pem
+*.key
+*.mobileprovision
+Signing.xcconfig

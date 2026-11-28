@@ -11,6 +11,8 @@ Native Myanmar Calendar for macOS, iOS, and Apple Watch.
 
 ## Build & Test
 
+For device signing, copy `Signing.xcconfig.example` to `Signing.xcconfig` and set your `DEVELOPMENT_TEAM`.
+
 ```sh
 swift test --package-path Packages/MyCalCore
 xcodegen generate
