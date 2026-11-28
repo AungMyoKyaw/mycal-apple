@@ -139,3 +139,17 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.watchos.widgets
         CODE_SIGNING_ALLOWED: YES
+
+schemes:
+  MyCalMac:
+    build:
+      targets:
+        MyCalMac: all
+  MyCaliOS:
+    build:
+      targets:
+        MyCaliOS: all
+  MyCalWatch:
+    build:
+      targets:
+        MyCalWatch: all
