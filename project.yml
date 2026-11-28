@@ -114,6 +114,7 @@ targets:
       properties:
         CFBundleDisplayName: MyCal
         WKApplication: true
+        WKWatchOnly: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal.watchos
