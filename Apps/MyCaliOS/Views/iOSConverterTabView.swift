@@ -37,8 +37,9 @@ struct iOSConverterTabView: View {
                             .foregroundStyle(ThemeTokens.gold)
                             .myanmarSafe()
                         Text(L10n.yearEraLine(convertedMM, language: settings.language, numerals: settings.numerals))
-                            .font(.system(size: 12))
+                            .font(MyCalTypography.myanmar(size: 12, weight: .medium))
                             .foregroundStyle(ThemeTokens.textSecondary)
+                            .myanmarSafe(lineSpacing: 2)
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)

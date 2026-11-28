@@ -117,7 +117,7 @@ struct MacMainView: View {
                 settings.language = settings.language == .myanmar ? .english : .myanmar
             } label: {
                 Text(settings.language.shortLabel)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(MyCalTypography.myanmar(size: 12, weight: .semibold))
                     .foregroundStyle(ThemeTokens.gold)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)

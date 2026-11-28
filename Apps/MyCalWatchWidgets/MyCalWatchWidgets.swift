@@ -53,10 +53,13 @@ struct MyCalWatchComplicationView: View {
                 MoonPhaseView(phase: mm.moonPhase, size: 22)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.fullMyanmarDateString(mm, language: .myanmar, numerals: .myanmar))
-                        .font(.custom("Noto Sans Myanmar", size: 12).weight(.semibold))
+                        .font(MyCalTypography.myanmar(size: 12, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     Text("BE \(Numerals.toMyanmar(mm.buddhistEraYear))")
-                        .font(.system(size: 10))
+                        .font(MyCalTypography.myanmar(size: 10, weight: .medium))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
             .containerBackground(.clear, for: .widget)

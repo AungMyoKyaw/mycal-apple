@@ -53,7 +53,7 @@ struct MyCaliOSWidgetView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     Text("BE \(Numerals.toMyanmar(mm.buddhistEraYear))")
-                        .font(.system(size: 10))
+                        .font(MyCalTypography.myanmar(size: 10, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -71,8 +71,9 @@ struct MyCaliOSWidgetView: View {
                     .foregroundStyle(ThemeTokens.gold)
                     .myanmarSafe(lineSpacing: 2)
                 Text("ME \(Numerals.toMyanmar(mm.year)) · BE \(Numerals.toMyanmar(mm.buddhistEraYear))")
-                    .font(.system(size: 10))
+                    .font(MyCalTypography.myanmar(size: 10, weight: .medium))
                     .foregroundStyle(ThemeTokens.textSecondary)
+                    .myanmarSafe(lineSpacing: 2)
                 if family == .systemLarge {
                     let grid = CalendarEngine.monthGrid(containing: entry.date)
                     let cols = Array(repeating: GridItem(.flexible(), spacing: 3), count: 7)

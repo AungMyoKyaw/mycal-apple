@@ -71,7 +71,7 @@ struct MacMonthView: View {
             legendDot(color: ThemeTokens.indigo, label: settings.language == .myanmar ? "Apple ပြက္ခဒိန်" : "Apple Calendar")
             Spacer()
         }
-        .font(.system(size: 11, weight: .medium))
+        .font(MyCalTypography.myanmar(size: 11, weight: .medium))
         .foregroundStyle(ThemeTokens.textSecondary)
     }
 

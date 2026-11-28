@@ -29,8 +29,9 @@ struct MacMenuBarPopoverView: View {
                         .foregroundStyle(ThemeTokens.textPrimary)
                         .myanmarSafe(lineSpacing: 2)
                     Text(L10n.yearEraLine(todayMM, language: settings.language, numerals: settings.numerals))
-                        .font(.system(size: 11))
+                        .font(MyCalTypography.myanmar(size: 11, weight: .medium))
                         .foregroundStyle(ThemeTokens.textSecondary)
+                        .myanmarSafe(lineSpacing: 2)
                 }
             }
 

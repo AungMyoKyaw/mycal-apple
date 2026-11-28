@@ -40,8 +40,9 @@ struct MacYearView: View {
                         .foregroundStyle(ThemeTokens.gold)
                 }
                 Text("ME \(L10n.formatNumber(mm.year, numerals: settings.numerals))")
-                    .font(.system(size: 11))
+                    .font(MyCalTypography.myanmar(size: 11, weight: .medium))
                     .foregroundStyle(ThemeTokens.textSecondary)
+                    .myanmarSafe(lineSpacing: 2)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)

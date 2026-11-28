@@ -30,6 +30,10 @@ public enum MyCalTypography {
     public static let cellMyanmar: Font = .custom("Noto Sans Myanmar", size: 10).weight(.medium)
 
     public static let microBadge: Font = .custom("Noto Sans Myanmar", size: 10).weight(.semibold)
+
+    public static func myanmar(size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .custom("Noto Sans Myanmar", size: size).weight(weight)
+    }
 }
 
 public struct MyanmarTextModifier: ViewModifier {
@@ -38,6 +42,7 @@ public struct MyanmarTextModifier: ViewModifier {
     public func body(content: Content) -> some View {
         content
             .lineSpacing(lineSpacing)
+            .padding(.vertical, 1)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

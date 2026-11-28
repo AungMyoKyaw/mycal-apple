@@ -102,7 +102,7 @@ struct iOSCalendarTabView: View {
                 displayedMonth = now
                 selectedDate = now
             }
-            .font(.system(size: 12, weight: .semibold))
+            .font(MyCalTypography.myanmar(size: 12, weight: .semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(ThemeTokens.surfaceElevated, in: Capsule())

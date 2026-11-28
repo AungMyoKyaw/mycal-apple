@@ -44,8 +44,9 @@ struct iOSTodayTabView: View {
                         .font(MyCalTypography.cardHeading(myanmar: true))
                         .foregroundStyle(ThemeTokens.vermilion)
                     Text("\(L10n.formatNumber(countdown.daysRemaining, numerals: settings.numerals)) days to Akya (\(countdown.akya.month)/\(countdown.akya.day)/\(countdown.akya.year))")
-                        .font(.system(size: 13))
+                        .font(MyCalTypography.myanmar(size: 13, weight: .regular))
                         .foregroundStyle(ThemeTokens.textSecondary)
+                        .myanmarSafe(lineSpacing: 2)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -55,9 +56,10 @@ struct iOSTodayTabView: View {
                 let upcoming = Almanac.upcomingSabbathAndHolidays(from: todayMM.gregorian, limit: 3)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.upcomingSabbath(settings.language))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(MyCalTypography.myanmar(size: 11, weight: .semibold))
                         .foregroundStyle(ThemeTokens.textTertiary)
                         .textCase(.uppercase)
+                        .myanmarSafe(lineSpacing: 2)
                     ForEach(upcoming) { item in
                         HStack {
                             Circle()

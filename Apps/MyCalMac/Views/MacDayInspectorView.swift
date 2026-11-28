@@ -85,9 +85,10 @@ struct MacDayInspectorView: View {
     private var eventsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.appleEvents(settings.language))
-                .font(.system(size: 11, weight: .semibold))
+                .font(MyCalTypography.myanmar(size: 11, weight: .semibold))
                 .foregroundStyle(ThemeTokens.textTertiary)
                 .textCase(.uppercase)
+                .myanmarSafe(lineSpacing: 2)
 
             if eventKit.authorizationStatus != .fullAccess {
                 Button(settings.language == .myanmar ? "Apple ပြက္ခဒိန် ချိတ်ဆက်ရန်" : "Connect Apple Calendar") {
@@ -99,8 +100,9 @@ struct MacDayInspectorView: View {
                 .buttonStyle(.bordered)
             } else if events.isEmpty {
                 Text(settings.language == .myanmar ? "အစီအစဉ်မရှိပါ" : "No events")
-                    .font(.system(size: 12))
+                    .font(MyCalTypography.myanmar(size: 12, weight: .regular))
                     .foregroundStyle(ThemeTokens.textTertiary)
+                    .myanmarSafe(lineSpacing: 2)
             } else {
                 ForEach(events) { ev in
                     VStack(alignment: .leading, spacing: 2) {
@@ -122,9 +124,10 @@ struct MacDayInspectorView: View {
     private var almanacSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.almanacAndBaydin(settings.language))
-                .font(.system(size: 11, weight: .semibold))
+                .font(MyCalTypography.myanmar(size: 11, weight: .semibold))
                 .foregroundStyle(ThemeTokens.textTertiary)
                 .textCase(.uppercase)
+                .myanmarSafe(lineSpacing: 2)
 
             VStack(spacing: 8) {
                 row("Almanac", L10n.text(almanac.dayQuality, language: settings.language), highlight: almanac.isYatyaza ? ThemeTokens.gold : ThemeTokens.textPrimary)

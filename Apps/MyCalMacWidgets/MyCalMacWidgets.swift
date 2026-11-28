@@ -52,8 +52,9 @@ struct MyCalMacWidgetView: View {
                 .foregroundStyle(ThemeTokens.gold)
                 .myanmarSafe(lineSpacing: 2)
             Text("ME \(Numerals.toMyanmar(mm.year)) · BE \(Numerals.toMyanmar(mm.buddhistEraYear))")
-                .font(.system(size: 10))
+                .font(MyCalTypography.myanmar(size: 10, weight: .medium))
                 .foregroundStyle(ThemeTokens.textSecondary)
+                .myanmarSafe(lineSpacing: 2)
 
             if family == .systemLarge {
                 let grid = CalendarEngine.monthGrid(containing: entry.date)
