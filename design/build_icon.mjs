@@ -23,39 +23,28 @@ function ellipse(parent, name, x, y, w, h, props = {}) {
 }
 
 cmds.push({ command: 'page.rename', params: { name: 'AppIcon' } });
-cmds.push({ command: 'page.setBackground', params: { color: '#0E0F12' } });
+cmds.push({ command: 'page.setBackground', params: { color: '#151820' } });
 
-// 1024x1024 full-bleed canvas
-const root = frame('AppIcon', 0, 0, 1024, 1024, { fill: '#0E0F12' });
+// 1024x1024 full-bleed edge-to-edge canvas (Apple OS squircle mask frames it directly)
+const root = frame('AppIcon', 0, 0, 1024, 1024, { fill: '#151820' });
 
-// Subtle ambient depth disc
-ellipse(root, 'Ambient Disc', 112, 112, 800, 800, { fill: '#17191F' });
+// Full-width Myanmar Vermilion header strip
+rect(root, 'Header Strip', 0, 0, 1024, 272, { fill: '#E54335' });
+rect(root, 'Header Bottom Edge', 0, 266, 1024, 6, { fill: '#B82A1E' });
 
-// Centered Apple-proportioned calendar card (680x680)
-const card = frame('Calendar Card', 172, 172, 680, 680, {
-  fill: '#1B1E26',
-  cornerRadius: 150,
-  stroke: '#2E3340',
-  strokeWeight: 4,
-}, root);
+// Two clean metallic binding pins
+rect(root, 'Pin Left', 292, 86, 52, 108, { fill: '#F5F6F8', cornerRadius: 26 });
+rect(root, 'Pin Right', 680, 86, 52, 108, { fill: '#F5F6F8', cornerRadius: 26 });
 
-// Myanmar Vermilion header strip
-rect(card, 'Header Strip', 0, 0, 680, 168, { fill: '#E54335' });
-rect(card, 'Header Bottom Shadow', 0, 164, 680, 4, { fill: '#B82A1E' });
+// Bold Warm Gold Full Moon orb with soft concentric halo rings
+ellipse(root, 'Moon Halo Outer', 252, 344, 520, 520, { fill: '#262115' });
+ellipse(root, 'Moon Halo Inner', 298, 390, 428, 428, { fill: '#3B311A' });
+ellipse(root, 'Full Moon Orb', 350, 442, 324, 324, { fill: '#F2C94C' });
 
-// Two subtle metallic binding pins
-rect(card, 'Pin Left', 200, 56, 36, 68, { fill: '#F5F6F8', cornerRadius: 18 });
-rect(card, 'Pin Right', 444, 56, 36, 68, { fill: '#F5F6F8', cornerRadius: 18 });
-
-// Luminous Warm Gold Full Moon orb with soft concentric halo rings
-ellipse(card, 'Moon Halo Outer', 160, 224, 360, 360, { fill: '#2C2514' });
-ellipse(card, 'Moon Halo Inner', 196, 260, 288, 288, { fill: '#3E331A' });
-ellipse(card, 'Full Moon Orb', 232, 296, 216, 216, { fill: '#F2C94C' });
-
-// Minimal lunar phase dot row at bottom
-ellipse(card, 'Dot Gold', 276, 608, 24, 24, { fill: '#F2C94C' });
-ellipse(card, 'Dot Indigo', 328, 608, 24, 24, { fill: '#818CF8' });
-ellipse(card, 'Dot Teal', 380, 608, 24, 24, { fill: '#2DD4BF' });
+// Three crisp semantic phase dots near bottom inside OS squircle safe zone
+ellipse(root, 'Dot Gold', 419, 906, 34, 34, { fill: '#F2C94C' });
+ellipse(root, 'Dot Indigo', 495, 906, 34, 34, { fill: '#818CF8' });
+ellipse(root, 'Dot Teal', 571, 906, 34, 34, { fill: '#2DD4BF' });
 
 const outDir = path.dirname(new URL(import.meta.url).pathname);
 const scriptPath = path.join(outDir, 'icon_commands.json');
