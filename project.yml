@@ -60,6 +60,7 @@ targets:
     info:
       path: Apps/MyCalMacWidgets/Info.plist
       properties:
+        CFBundleDisplayName: MyCal Widgets
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         MyCalAppGroupID: $(DEVELOPMENT_TEAM).group.com.aungmyokyaw.mycal
@@ -120,6 +121,7 @@ targets:
     info:
       path: Apps/MyCaliOSWidgets/Info.plist
       properties:
+        CFBundleDisplayName: MyCal Widgets
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -172,6 +174,7 @@ targets:
     info:
       path: Apps/MyCalWatchWidgets/Info.plist
       properties:
+        CFBundleDisplayName: MyCal Widgets
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
