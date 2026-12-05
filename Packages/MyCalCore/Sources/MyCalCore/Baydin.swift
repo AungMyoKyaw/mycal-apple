@@ -90,7 +90,7 @@ public enum Baydin {
     public static func profile(for gregorian: GregorianDate) -> BaydinProfile {
         let mm = CalendarEngine.myanmarDate(from: gregorian)
         let weekday1 = mm.weekdayIndex + 1
-        let root = numerology(gregorian.year * 10000 + gregorian.month * 100 + gregorian.day)
+        let root = numerology(gregorian.day)
         return BaydinProfile(
             maharbote: maharbote(myanmarYear: mm.year, weekday1Based: weekday1),
             myanmarWeekday: mm.weekday,

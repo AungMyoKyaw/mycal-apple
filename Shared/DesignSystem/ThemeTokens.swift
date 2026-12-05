@@ -16,26 +16,26 @@ public enum ThemeTokens {
         #endif
     }
 
-    public static let canvas = adaptive(light: 0xF5F5F7, dark: 0x0E0F12)
-    public static let surface = adaptive(light: 0xFFFFFF, dark: 0x17191F)
-    public static let surfaceElevated = adaptive(light: 0xFFFFFF, dark: 0x20232B)
-    public static let surfaceSubtle = adaptive(light: 0xEBEBF0, dark: 0x262A34)
-    public static let border = adaptive(light: 0xD8D8DF, dark: 0x2E3340)
-    public static let textPrimary = adaptive(light: 0x111216, dark: 0xF5F6F8)
-    public static let textSecondary = adaptive(light: 0x5A5D68, dark: 0xA1A6B5)
-    public static let textTertiary = adaptive(light: 0x8A8E9B, dark: 0x6E7385)
+    public static let canvas = adaptive(light: 0xF7F7F8, dark: 0x121214)
+    public static let surface = adaptive(light: 0xFFFFFF, dark: 0x1C1C1E)
+    public static let surfaceElevated = adaptive(light: 0xFFFFFF, dark: 0x242426)
+    public static let surfaceSubtle = adaptive(light: 0xEFEFF1, dark: 0x2C2C2E)
+    public static let border = adaptive(light: 0xDCDCE0, dark: 0x36363A)
+    public static let textPrimary = adaptive(light: 0x1D1D1F, dark: 0xF5F5F7)
+    public static let textSecondary = adaptive(light: 0x636366, dark: 0x98989D)
+    public static let textTertiary = adaptive(light: 0x8E8E93, dark: 0x636366)
 
-    public static let gold = adaptive(light: 0xB8860B, dark: 0xF2C94C)
-    public static let goldSoft = adaptive(light: 0xFDF6E3, dark: 0x2C2514)
+    public static let gold = adaptive(light: 0xB45309, dark: 0xF5C451)
+    public static let goldSoft = adaptive(light: 0xFDF6E7, dark: 0x2B2312)
 
-    public static let vermilion = adaptive(light: 0xD93829, dark: 0xFF5A4E)
-    public static let vermilionSoft = adaptive(light: 0xFDECEB, dark: 0x2E1818)
+    public static let vermilion = adaptive(light: 0xD93025, dark: 0xFF453A)
+    public static let vermilionSoft = adaptive(light: 0xFCECEB, dark: 0x2E1616)
 
-    public static let indigo = adaptive(light: 0x4F46E5, dark: 0x818CF8)
-    public static let indigoSoft = adaptive(light: 0xEEF2FF, dark: 0x1D1F33)
+    public static let indigo = adaptive(light: 0xD93025, dark: 0xFF453A)
+    public static let indigoSoft = adaptive(light: 0xFCECEB, dark: 0x2E1616)
 
-    public static let sabbathEve = adaptive(light: 0x0D9488, dark: 0x2DD4BF)
-    public static let sabbathEveSoft = adaptive(light: 0xE6F7F5, dark: 0x122A28)
+    public static let sabbathEve = adaptive(light: 0x8C7355, dark: 0xB8A386)
+    public static let sabbathEveSoft = adaptive(light: 0xF5EFE6, dark: 0x252019)
 }
 
 public extension Color {

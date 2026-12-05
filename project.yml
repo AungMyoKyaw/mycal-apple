@@ -41,6 +41,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         MyCalAppGroupID: $(DEVELOPMENT_TEAM).group.com.aungmyokyaw.mycal
         NSCalendarsFullAccessUsageDescription: MyCal displays your Apple Calendar events alongside Myanmar dates and lets you quick-add events.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.aungmyokyaw.mycal.deeplink
+            CFBundleURLSchemes:
+              - mycal
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aungmyokyaw.mycal
@@ -92,6 +96,10 @@ targets:
         UILaunchScreen: {}
         ITSAppUsesNonExemptEncryption: false
         NSCalendarsFullAccessUsageDescription: MyCal displays your Apple Calendar events alongside Myanmar dates and lets you quick-add events.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.aungmyokyaw.mycal.deeplink
+            CFBundleURLSchemes:
+              - mycal
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -141,6 +149,7 @@ targets:
       - Shared/DesignSystem
       - Shared/Localization
       - Shared/State/AppSettings.swift
+      - Shared/State/LunarEventStore.swift
       - Shared/Assets.xcassets
     dependencies:
       - package: MyCalCore

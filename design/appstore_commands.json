@@ -1,0 +1,506 @@
+[
+  {
+    "command": "page.rename",
+    "params": {
+      "name": "App Store Screenshots"
+    }
+  },
+  {
+    "command": "page.setBackground",
+    "params": {
+      "color": "#E9E5DC"
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "appstore-iphone",
+      "x": 0,
+      "y": 0,
+      "width": 1290,
+      "height": 2796,
+      "props": {
+        "clip": true,
+        "fill": "#F7F5F0"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "BadgeBg",
+      "parent": 2,
+      "x": 88,
+      "y": 108,
+      "width": 460,
+      "height": 72,
+      "props": {
+        "fill": "#FCECEB",
+        "cornerRadius": 36,
+        "stroke": "#F2C6C3",
+        "strokeWeight": 1.5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "BadgeText",
+      "parent": 2,
+      "x": 104,
+      "y": 126,
+      "width": 428,
+      "height": 37,
+      "text": "MyCal · မြန်မာပြက္ခဒိန်",
+      "props": {
+        "fontFamily": "Noto Sans Myanmar",
+        "fontSize": 23,
+        "fontStyle": "SemiBold",
+        "lineHeight": 37,
+        "fill": "#D93025",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Headline",
+      "parent": 2,
+      "x": 88,
+      "y": 212,
+      "width": 1114,
+      "height": 210,
+      "text": "Myanmar Calendar.\nNative & Fast.",
+      "props": {
+        "fontFamily": "Helvetica Neue",
+        "fontSize": 88,
+        "fontStyle": "Bold",
+        "lineHeight": 98,
+        "fill": "#1D1D1F"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Subtitle",
+      "parent": 2,
+      "x": 88,
+      "y": 434,
+      "width": 1080,
+      "height": 96,
+      "text": "Lunar phases, Sabbath days, Public Holidays\n& Apple Calendar in one clean view.",
+      "props": {
+        "fontFamily": "Helvetica Neue",
+        "fontSize": 34,
+        "fontStyle": "Regular",
+        "lineHeight": 46,
+        "fill": "#636366"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "DeviceShadow",
+      "parent": 2,
+      "x": 161,
+      "y": 628,
+      "width": 968,
+      "height": 2106,
+      "props": {
+        "fill": "#1D1D1F",
+        "opacity": 0.08,
+        "cornerRadius": 84
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "iPhoneFrame",
+      "x": 141,
+      "y": 604,
+      "width": 1008,
+      "height": 2136,
+      "props": {
+        "clip": true,
+        "fill": "#18181B",
+        "cornerRadius": 84,
+        "stroke": "#3A3A40",
+        "strokeWeight": 4
+      },
+      "parent": 2
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "iPhoneScreen",
+      "x": 24,
+      "y": 24,
+      "width": 960,
+      "height": 2088,
+      "props": {
+        "clip": true,
+        "fill": "#FFFFFF",
+        "cornerRadius": 64
+      },
+      "parent": 8
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/aungmyokyaw/my-home/projects/life/mycal-apple/screenshots/ios-iphone.png",
+      "parent": 9,
+      "name": "iPhoneScreenshot",
+      "x": 0,
+      "y": 0,
+      "width": 960,
+      "height": 2088,
+      "mode": "fill"
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "appstore-ipad",
+      "x": 1500,
+      "y": 0,
+      "width": 2064,
+      "height": 2752,
+      "props": {
+        "clip": true,
+        "fill": "#F7F5F0"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "BadgeBg",
+      "parent": 11,
+      "x": 120,
+      "y": 100,
+      "width": 460,
+      "height": 72,
+      "props": {
+        "fill": "#FCECEB",
+        "cornerRadius": 36,
+        "stroke": "#F2C6C3",
+        "strokeWeight": 1.5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "BadgeText",
+      "parent": 11,
+      "x": 136,
+      "y": 118,
+      "width": 428,
+      "height": 37,
+      "text": "MyCal · မြန်မာပြက္ခဒိန်",
+      "props": {
+        "fontFamily": "Noto Sans Myanmar",
+        "fontSize": 23,
+        "fontStyle": "SemiBold",
+        "lineHeight": 37,
+        "fill": "#D93025",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Headline",
+      "parent": 11,
+      "x": 120,
+      "y": 198,
+      "width": 1824,
+      "height": 110,
+      "text": "Designed for iPad.",
+      "props": {
+        "fontFamily": "Helvetica Neue",
+        "fontSize": 92,
+        "fontStyle": "Bold",
+        "lineHeight": 102,
+        "fill": "#1D1D1F"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Subtitle",
+      "parent": 11,
+      "x": 120,
+      "y": 318,
+      "width": 1600,
+      "height": 56,
+      "text": "Full month grid, Baydin summary, Almanac & Apple Calendar sync.",
+      "props": {
+        "fontFamily": "Helvetica Neue",
+        "fontSize": 36,
+        "fontStyle": "Regular",
+        "lineHeight": 46,
+        "fill": "#636366"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "DeviceShadow",
+      "parent": 11,
+      "x": 202,
+      "y": 468,
+      "width": 1660,
+      "height": 2224,
+      "props": {
+        "fill": "#1D1D1F",
+        "opacity": 0.08,
+        "cornerRadius": 56
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "iPadFrame",
+      "x": 182,
+      "y": 444,
+      "width": 1700,
+      "height": 2248,
+      "props": {
+        "clip": true,
+        "fill": "#18181B",
+        "cornerRadius": 56,
+        "stroke": "#3A3A40",
+        "strokeWeight": 4
+      },
+      "parent": 11
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "iPadScreen",
+      "x": 28,
+      "y": 28,
+      "width": 1644,
+      "height": 2192,
+      "props": {
+        "clip": true,
+        "fill": "#FFFFFF",
+        "cornerRadius": 34
+      },
+      "parent": 17
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/aungmyokyaw/my-home/projects/life/mycal-apple/screenshots/ipados-ipad.png",
+      "parent": 18,
+      "name": "iPadScreenshot",
+      "x": 0,
+      "y": 0,
+      "width": 1644,
+      "height": 2192,
+      "mode": "fill"
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "appstore-macos",
+      "x": 3800,
+      "y": 0,
+      "width": 2560,
+      "height": 1600,
+      "props": {
+        "clip": true,
+        "fill": "#F7F5F0"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "BadgeBg",
+      "parent": 20,
+      "x": 120,
+      "y": 68,
+      "width": 450,
+      "height": 66,
+      "props": {
+        "fill": "#FCECEB",
+        "cornerRadius": 33,
+        "stroke": "#F2C6C3",
+        "strokeWeight": 1.5
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "BadgeText",
+      "parent": 20,
+      "x": 136,
+      "y": 84,
+      "width": 418,
+      "height": 34,
+      "text": "MyCal · မြန်မာပြက္ခဒိန်",
+      "props": {
+        "fontFamily": "Noto Sans Myanmar",
+        "fontSize": 21,
+        "fontStyle": "SemiBold",
+        "lineHeight": 34,
+        "fill": "#D93025",
+        "textAlign": "center"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Headline",
+      "parent": 20,
+      "x": 120,
+      "y": 152,
+      "width": 1200,
+      "height": 90,
+      "text": "Native for macOS.",
+      "props": {
+        "fontFamily": "Helvetica Neue",
+        "fontSize": 74,
+        "fontStyle": "Bold",
+        "lineHeight": 84,
+        "fill": "#1D1D1F"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "text",
+      "name": "Subtitle",
+      "parent": 20,
+      "x": 1320,
+      "y": 172,
+      "width": 1120,
+      "height": 60,
+      "text": "Menu bar popover, Day Inspector, Baydin & Print/ICS export.",
+      "props": {
+        "fontFamily": "Helvetica Neue",
+        "fontSize": 30,
+        "fontStyle": "Regular",
+        "lineHeight": 40,
+        "fill": "#636366",
+        "textAlign": "right"
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "rectangle",
+      "name": "WindowShadow",
+      "parent": 20,
+      "x": 308,
+      "y": 294,
+      "width": 1944,
+      "height": 1258,
+      "props": {
+        "fill": "#1D1D1F",
+        "opacity": 0.1,
+        "cornerRadius": 28
+      }
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "MacWindowFrame",
+      "x": 288,
+      "y": 274,
+      "width": 1984,
+      "height": 1271,
+      "props": {
+        "clip": true,
+        "fill": "#FFFFFF",
+        "cornerRadius": 24,
+        "stroke": "#D0CEC7",
+        "strokeWeight": 2
+      },
+      "parent": 20
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/aungmyokyaw/my-home/projects/life/mycal-apple/screenshots/macos.png",
+      "parent": 26,
+      "name": "MacOSScreenshot",
+      "x": 0,
+      "y": 0,
+      "width": 1984,
+      "height": 1271,
+      "mode": "fill"
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "appstore-watch",
+      "x": 6600,
+      "y": 0,
+      "width": 416,
+      "height": 496,
+      "props": {
+        "clip": true,
+        "fill": "#000000"
+      }
+    }
+  },
+  {
+    "command": "image.place",
+    "params": {
+      "path": "/Users/aungmyokyaw/my-home/projects/life/mycal-apple/screenshots/watchos-watch.png",
+      "parent": 28,
+      "name": "WatchOSScreenshot",
+      "x": 0,
+      "y": 0,
+      "width": 416,
+      "height": 496,
+      "mode": "fill"
+    }
+  }
+]

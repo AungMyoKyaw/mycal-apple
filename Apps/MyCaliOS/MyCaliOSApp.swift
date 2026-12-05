@@ -1,25 +1,35 @@
 import SwiftUI
 import MyCalCore
 
+enum iOSTab: Hashable {
+    case calendar
+    case converter
+}
+
 @main
 struct MyCaliOSApp: App {
     @State private var settings = AppSettings.shared
     @State private var eventKit = EventKitManager.shared
+    @State private var selectedTab: iOSTab = .calendar
+    @State private var displayedMonth = Date()
+    @State private var selectedDate = Date()
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                Tab(L10n.calendarTab(settings.language), systemImage: "calendar") {
-                    iOSCalendarTabView()
+            TabView(selection: $selectedTab) {
+                Tab(L10n.calendarTab(settings.language), systemImage: "calendar", value: .calendar) {
+                    iOSCalendarTabView(
+                        displayedMonth: $displayedMonth,
+                        selectedDate: $selectedDate
+                    )
                 }
-                Tab(L10n.today(settings.language), systemImage: "sun.max") {
-                    iOSTodayTabView()
-                }
-                Tab(L10n.converterTab(settings.language), systemImage: "arrow.left.arrow.right") {
-                    iOSConverterTabView()
-                }
-                Tab(L10n.settingsTab(settings.language), systemImage: "gearshape") {
-                    iOSSettingsTabView()
+
+                Tab(L10n.converterTab(settings.language), systemImage: "arrow.left.arrow.right", value: .converter) {
+                    iOSConverterTabView(onOpenInCalendar: { date in
+                        displayedMonth = date
+                        selectedDate = date
+                        selectedTab = .calendar
+                    })
                 }
             }
             .tint(ThemeTokens.indigo)
@@ -28,8 +38,14 @@ struct MyCaliOSApp: App {
             .preferredColorScheme(settings.preferredColorScheme)
             .task {
                 await eventKit.requestAccessIfNeeded()
-                eventKit.loadEvents(forMonthContaining: Date(), settings: settings)
-                await NotificationScheduler.shared.requestPermissionAndSync(settings: settings)
+                eventKit.loadEvents(forMonthContaining: displayedMonth, settings: settings)
+            }
+            .onOpenURL { url in
+                if let target = DateShareHelper.parseDeepLink(url) {
+                    displayedMonth = target
+                    selectedDate = target
+                    selectedTab = .calendar
+                }
             }
         }
     }

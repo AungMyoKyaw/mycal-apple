@@ -7,8 +7,8 @@ public enum ThingyanCalculator {
             ? atatJDN - 2.169918982
             : atatJDN - 2.1675
 
-        let akyaInt = Int(floor(akyaJDN))
-        let atatInt = Int(floor(atatJDN))
+        let akyaInt = Int(akyaJDN.rounded())
+        let atatInt = Int(atatJDN.rounded())
 
         let akyo = JulianDate.julianToGregorian(akyaInt - 1)
         let akya = JulianDate.julianToGregorian(akyaInt)

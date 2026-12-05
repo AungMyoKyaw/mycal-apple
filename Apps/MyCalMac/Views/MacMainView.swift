@@ -2,7 +2,7 @@ import SwiftUI
 import MyCalCore
 
 enum MacTab: String, CaseIterable {
-    case month, year, converter, baydin
+    case month, year, converter
 }
 
 struct MacMainView: View {
@@ -13,21 +13,30 @@ struct MacMainView: View {
     @State private var activeTab: MacTab = .month
     @State private var displayedMonth: Date = Date()
     @State private var showInspector: Bool = true
+    @State private var showJumpToDate: Bool = false
+    @State private var showSearch: Bool = false
     @State private var showQuickAdd: Bool = false
+    @State private var showICSExport: Bool = false
+    @State private var showLunarEventEditor: Bool = false
 
-    private var monthHeaderTitle: String {
+    private static let monthYearFormatter: DateFormatter = {
         let fmt = DateFormatter()
         fmt.dateFormat = "MMMM yyyy"
-        let gStr = fmt.string(from: displayedMonth)
+        return fmt
+    }()
+
+    private var myanmarNumerals: NumeralStyle {
+        settings.language == .myanmar ? .myanmar : .western
+    }
+
+    private var monthHeaderTitle: String {
+        let gStr = Self.monthYearFormatter.string(from: displayedMonth)
         let mm = CalendarEngine.myanmarDate(from: displayedMonth)
-        return "\(gStr) · \(L10n.monthName(mm.month, language: settings.language)) \(L10n.formatNumber(mm.year, numerals: settings.numerals))"
+        return "\(gStr) · \(L10n.monthName(mm.month, language: settings.language)) \(L10n.formatNumber(mm.year, numerals: myanmarNumerals))"
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            toolbar
-            Divider().overlay(ThemeTokens.border)
-
+        NavigationStack {
             Group {
                 switch activeTab {
                 case .month:
@@ -37,7 +46,7 @@ struct MacMainView: View {
                             selectedDate: $selectedDate
                         )
                         if showInspector {
-                            Divider().overlay(ThemeTokens.border)
+                            Divider()
                             MacDayInspectorView(selectedDate: selectedDate)
                                 .frame(width: 340)
                         }
@@ -52,102 +61,219 @@ struct MacMainView: View {
                         }
                     )
                 case .converter:
-                    MacConverterView()
-                case .baydin:
-                    MacBaydinView()
+                    MacConverterView(onOpenInCalendar: { date in
+                        displayedMonth = date
+                        selectedDate = date
+                        activeTab = .month
+                    })
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(ThemeTokens.canvas)
-        }
-        .sheet(isPresented: $showQuickAdd) {
-            MacQuickAddSheet(initialDate: selectedDate)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .navigationTitle("")
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    Picker("", selection: $activeTab) {
+                        Text(L10n.monthTab(settings.language)).tag(MacTab.month)
+                        Text(L10n.yearTab(settings.language)).tag(MacTab.year)
+                        Text(L10n.converterTab(settings.language)).tag(MacTab.converter)
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                ToolbarItem(placement: .principal) {
+                    if activeTab == .month || activeTab == .year {
+                        HStack(spacing: 8) {
+                            Button {
+                                shiftMonth(-1)
+                            } label: {
+                                Image(systemName: "chevron.left")
+                            }
+                            .keyboardShortcut("[", modifiers: .command)
+                            .accessibilityLabel("Previous")
+
+                            Button {
+                                showJumpToDate.toggle()
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text(monthHeaderTitle)
+                                        .font(.headline)
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Image(systemName: "chevron.down")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .keyboardShortcut("g", modifiers: .command)
+                            .popover(isPresented: $showJumpToDate, arrowEdge: .bottom) {
+                                JumpToDateView(
+                                    currentDate: displayedMonth,
+                                    language: settings.language,
+                                    onSelect: { date in
+                                        displayedMonth = date
+                                        selectedDate = date
+                                    },
+                                    onDismiss: { showJumpToDate = false }
+                                )
+                                .frame(width: 340)
+                            }
+
+                            Button {
+                                shiftMonth(1)
+                            } label: {
+                                Image(systemName: "chevron.right")
+                            }
+                            .keyboardShortcut("]", modifiers: .command)
+                            .accessibilityLabel("Next")
+                        }
+                    }
+                }
+
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button {
+                        showSearch = true
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                    .keyboardShortcut("f", modifiers: .command)
+                    .accessibilityLabel("Search")
+
+                    Button {
+                        showQuickAdd = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .keyboardShortcut("n", modifiers: .command)
+                    .accessibilityLabel(L10n.addEvent(settings.language))
+
+                    Button(L10n.today(settings.language)) {
+                        jumpToToday()
+                    }
+                    .keyboardShortcut("t", modifiers: .command)
+
+                    Menu {
+                        Button {
+                            showJumpToDate = true
+                        } label: {
+                            Label(settings.language == .myanmar ? "ရက်စွဲသို့ သွားရန်" : "Jump to Date", systemImage: "calendar.badge.clock")
+                        }
+                        .keyboardShortcut("j", modifiers: .command)
+
+                        Button {
+                            showLunarEventEditor = true
+                        } label: {
+                            Label(settings.language == .myanmar ? "မြန်မာရက်ပွဲ ထည့်ရန်" : "New Personal Lunar Event", systemImage: "sparkles")
+                        }
+
+                        Divider()
+
+                        Button {
+                            let text = DateShareHelper.formattedSummary(
+                                for: selectedDate,
+                                language: settings.language,
+                                numerals: myanmarNumerals
+                            )
+                            DateShareHelper.copyToPasteboard(text)
+                        } label: {
+                            Label(settings.language == .myanmar ? "ရက်စွဲအချက်အလက် ကူးယူရန်" : "Copy Selected Date Info", systemImage: "doc.on.doc")
+                        }
+
+                        Button {
+                            CalendarPrintHelper.printMonth(
+                                displayedMonth: displayedMonth,
+                                language: settings.language,
+                                numerals: myanmarNumerals
+                            )
+                        } label: {
+                            Label(settings.language == .myanmar ? "ပရင့်ထုတ်ရန် / PDF" : "Print / Save PDF…", systemImage: "printer")
+                        }
+                        .keyboardShortcut("p", modifiers: .command)
+
+                        Button {
+                            showICSExport = true
+                        } label: {
+                            Label(settings.language == .myanmar ? "Apple Calendar (.ics) ထုတ်ရန်" : "Export .ics for Apple Calendar…", systemImage: "square.and.arrow.up")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel("More Actions")
+
+                    Button {
+                        settings.language = settings.language == .myanmar ? .english : .myanmar
+                    } label: {
+                        Text(settings.language.shortLabel)
+                            .font(MyCalTypography.myanmar(size: 12, weight: .semibold))
+                            .foregroundStyle(ThemeTokens.gold)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(ThemeTokens.goldSoft, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+
+                    if activeTab == .month {
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                showInspector.toggle()
+                            }
+                        } label: {
+                            Image(systemName: "sidebar.right")
+                        }
+                        .accessibilityLabel("Toggle Inspector")
+                    }
+                }
+            }
+            .sheet(isPresented: $showSearch) {
+                UnifiedSearchView(referenceDate: displayedMonth) { date in
+                    displayedMonth = date
+                    selectedDate = date
+                    activeTab = .month
+                }
                 .environment(settings)
-                .environment(eventKit)
-        }
-        .onChange(of: displayedMonth) { _, newValue in
-            eventKit.loadEvents(forMonthContaining: newValue, settings: settings)
+            }
+            .sheet(isPresented: $showQuickAdd) {
+                MacQuickAddSheet(initialDate: selectedDate)
+                    .environment(settings)
+                    .environment(eventKit)
+            }
+            .sheet(isPresented: $showICSExport) {
+                ICSExportSheet()
+                    .environment(settings)
+            }
+            .sheet(isPresented: $showLunarEventEditor) {
+                LunarEventEditorSheet(initialDate: selectedDate)
+                    .environment(settings)
+            }
+            .onChange(of: selectedDate) { _, newDate in
+                let cal = Calendar.gregorianCivil
+                if !cal.isDate(newDate, equalTo: displayedMonth, toGranularity: .month) {
+                    displayedMonth = newDate
+                }
+            }
+            .task {
+                await eventKit.requestAccessIfNeeded()
+                eventKit.loadEvents(forMonthContaining: displayedMonth, settings: settings)
+            }
+            .onChange(of: displayedMonth) { _, newMonth in
+                eventKit.loadEvents(forMonthContaining: newMonth, settings: settings)
+            }
+            .onChange(of: settings.overlayAppleEvents) { _, _ in
+                eventKit.loadEvents(forMonthContaining: displayedMonth, settings: settings)
+            }
+            .onChange(of: settings.visibleCalendarIDs) { _, _ in
+                eventKit.loadEvents(forMonthContaining: displayedMonth, settings: settings)
+            }
         }
     }
 
-    private var toolbar: some View {
-        HStack(spacing: 12) {
-            Picker("", selection: $activeTab) {
-                Text(L10n.monthTab(settings.language)).tag(MacTab.month)
-                Text(L10n.yearTab(settings.language)).tag(MacTab.year)
-                Text(L10n.converterTab(settings.language)).tag(MacTab.converter)
-                Text(L10n.baydinTab(settings.language)).tag(MacTab.baydin)
-            }
-            .pickerStyle(.segmented)
-            .frame(width: 320)
-
-            Spacer()
-
-            HStack(spacing: 10) {
-                Button {
-                    shiftMonth(-1)
-                } label: {
-                    Image(systemName: "chevron.left")
-                }
-                .buttonStyle(.borderless)
-
-                Text(monthHeaderTitle)
-                    .font(MyCalTypography.cardHeading(myanmar: true))
-                    .foregroundStyle(ThemeTokens.textPrimary)
-                    .myanmarSafe(lineSpacing: 3)
-
-                Button {
-                    shiftMonth(1)
-                } label: {
-                    Image(systemName: "chevron.right")
-                }
-                .buttonStyle(.borderless)
-            }
-
-            Spacer()
-
-            Button(L10n.today(settings.language)) {
-                let now = Date()
-                displayedMonth = now
-                selectedDate = now
-            }
-            .buttonStyle(.bordered)
-
-            Button {
-                settings.language = settings.language == .myanmar ? .english : .myanmar
-            } label: {
-                Text(settings.language.shortLabel)
-                    .font(MyCalTypography.myanmar(size: 12, weight: .semibold))
-                    .foregroundStyle(ThemeTokens.gold)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(ThemeTokens.goldSoft, in: Capsule())
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                showQuickAdd = true
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 28, height: 28)
-                    .background(ThemeTokens.indigo, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    showInspector.toggle()
-                }
-            } label: {
-                Image(systemName: "sidebar.right")
-            }
-            .buttonStyle(.bordered)
+    private func jumpToToday() {
+        withAnimation(.snappy) {
+            let now = Date()
+            displayedMonth = now
+            selectedDate = now
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(ThemeTokens.surface)
     }
 
     private func shiftMonth(_ delta: Int) {

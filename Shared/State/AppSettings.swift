@@ -12,9 +12,12 @@ public enum SharedSuite {
         return "group.com.aungmyokyaw.mycal"
     }()
 
-    public static var defaults: UserDefaults {
-        UserDefaults(suiteName: appGroupID) ?? .standard
-    }
+    public nonisolated(unsafe) static let defaults: UserDefaults = {
+        guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) != nil else {
+            return .standard
+        }
+        return UserDefaults(suiteName: appGroupID) ?? .standard
+    }()
 }
 
 @MainActor
@@ -70,6 +73,18 @@ public final class AppSettings {
 
     public var publicHolidaysReminderEnabled: Bool {
         didSet { defaults.set(publicHolidaysReminderEnabled, forKey: "publicHolidaysReminderEnabled") }
+    }
+
+    public var fullNewMoonReminderEnabled: Bool {
+        didSet { defaults.set(fullNewMoonReminderEnabled, forKey: "fullNewMoonReminderEnabled") }
+    }
+
+    public var thingyanReminderEnabled: Bool {
+        didSet { defaults.set(thingyanReminderEnabled, forKey: "thingyanReminderEnabled") }
+    }
+
+    public var lunarEventsReminderEnabled: Bool {
+        didSet { defaults.set(lunarEventsReminderEnabled, forKey: "lunarEventsReminderEnabled") }
     }
 
     public var cachedTodayEventCount: Int {
@@ -153,6 +168,24 @@ public final class AppSettings {
             self.publicHolidaysReminderEnabled = true
         } else {
             self.publicHolidaysReminderEnabled = defaults.bool(forKey: "publicHolidaysReminderEnabled")
+        }
+
+        if defaults.object(forKey: "fullNewMoonReminderEnabled") == nil {
+            self.fullNewMoonReminderEnabled = true
+        } else {
+            self.fullNewMoonReminderEnabled = defaults.bool(forKey: "fullNewMoonReminderEnabled")
+        }
+
+        if defaults.object(forKey: "thingyanReminderEnabled") == nil {
+            self.thingyanReminderEnabled = true
+        } else {
+            self.thingyanReminderEnabled = defaults.bool(forKey: "thingyanReminderEnabled")
+        }
+
+        if defaults.object(forKey: "lunarEventsReminderEnabled") == nil {
+            self.lunarEventsReminderEnabled = true
+        } else {
+            self.lunarEventsReminderEnabled = defaults.bool(forKey: "lunarEventsReminderEnabled")
         }
 
         self.cachedTodayEventCount = defaults.integer(forKey: "cachedTodayEventCount")

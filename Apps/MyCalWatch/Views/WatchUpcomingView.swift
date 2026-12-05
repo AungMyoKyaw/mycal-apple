@@ -6,12 +6,15 @@ struct WatchUpcomingView: View {
 
     private var upcoming: [(date: GregorianDate, title: String, color: Color)] {
         let startJDN = JulianDate.gregorianToJulian(GregorianDate(date: Date()))
+        let personalEvents = LunarEventStore.shared.events
         var items: [(GregorianDate, String, Color)] = []
         for offset in 0..<45 {
             if items.count >= 3 { break }
             let mm = CalendarEngine.myanmarDate(fromJDN: startJDN + offset)
             if let holiday = Holidays.holidays(for: mm).first {
                 items.append((mm.gregorian, L10n.text(holiday.title, language: settings.language), ThemeTokens.vermilion))
+            } else if let lunar = personalEvents.first(where: { $0.matches(mm) }) {
+                items.append((mm.gregorian, lunar.title, ThemeTokens.gold))
             } else if Almanac.sabbathStatus(for: mm) == .sabbath {
                 items.append((mm.gregorian, L10n.sabbathBadge(.sabbath, language: settings.language), ThemeTokens.gold))
             }

@@ -6,6 +6,7 @@ struct MacSettingsView: View {
     @Environment(EventKitManager.self) private var eventKit
     @State private var launchAtLogin = (SMAppService.mainApp.status == .enabled)
     @State private var loginItemError: String?
+    @State private var showICSExport = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -67,15 +68,31 @@ struct MacSettingsView: View {
                         .labelsHidden()
                         .disabled(!settings.sabbathDayReminderEnabled)
                 }
-                Toggle("Public Holidays & Thingyan (8:00 AM)", isOn: $settings.publicHolidaysReminderEnabled)
+                Toggle("Public Holidays (8:00 AM)", isOn: $settings.publicHolidaysReminderEnabled)
+                Toggle("Thingyan & Myanmar New Year (8:00 AM)", isOn: $settings.thingyanReminderEnabled)
+                Toggle("Full Moon & New Moon (7:30 AM)", isOn: $settings.fullNewMoonReminderEnabled)
+                Toggle("Personal Lunar Events (8:30 AM)", isOn: $settings.lunarEventsReminderEnabled)
+            }
+
+            Section("Export") {
+                Button("Export .ics for Apple Calendar…") {
+                    showICSExport = true
+                }
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 420)
+        .frame(width: 480, height: 500)
+        .sheet(isPresented: $showICSExport) {
+            ICSExportSheet()
+                .environment(settings)
+        }
         .onChange(of: settings.sabbathEveHour) { _, _ in Task { await NotificationScheduler.shared.syncRollingSchedule(settings: settings) } }
         .onChange(of: settings.sabbathDayHour) { _, _ in Task { await NotificationScheduler.shared.syncRollingSchedule(settings: settings) } }
         .onChange(of: settings.sabbathEveReminderEnabled) { _, _ in Task { await NotificationScheduler.shared.syncRollingSchedule(settings: settings) } }
         .onChange(of: settings.sabbathDayReminderEnabled) { _, _ in Task { await NotificationScheduler.shared.syncRollingSchedule(settings: settings) } }
         .onChange(of: settings.publicHolidaysReminderEnabled) { _, _ in Task { await NotificationScheduler.shared.syncRollingSchedule(settings: settings) } }
+        .onChange(of: settings.thingyanReminderEnabled) { _, _ in Task { await NotificationScheduler.shared.syncRollingSchedule(settings: settings) } }
+        .onChange(of: settings.fullNewMoonReminderEnabled) { _, _ in Task { await NotificationScheduler.shared.syncRollingSchedule(settings: settings) } }
+        .onChange(of: settings.lunarEventsReminderEnabled) { _, _ in Task { await NotificationScheduler.shared.syncRollingSchedule(settings: settings) } }
     }
 }

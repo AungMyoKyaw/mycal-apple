@@ -33,6 +33,7 @@ public final class NotificationScheduler {
         let cal = Calendar.gregorianCivil
         let today = GregorianDate(date: Date(), calendar: cal)
         let startJDN = JulianDate.gregorianToJulian(today)
+        let personalEvents = LunarEventStore.shared.events.filter(\.reminderEnabled)
         var scheduledCount = 0
 
         for offset in 0..<180 {
@@ -66,9 +67,25 @@ public final class NotificationScheduler {
                 }
             }
 
-            if settings.publicHolidaysReminderEnabled {
-                let holidays = Holidays.holidays(for: mm)
-                if let holiday = holidays.first, scheduledCount < maxNotifications {
+            if settings.fullNewMoonReminderEnabled && (mm.moonPhase == .full || mm.moonPhase == .new) && scheduledCount < maxNotifications {
+                let phaseTitle = "\(L10n.monthName(mm.month, language: settings.language)) \(L10n.moonPhase(mm.moonPhase, language: settings.language))"
+                if scheduleNotification(
+                    id: "moon-\(mm.moonPhase.rawValue)-\(g.year)-\(g.month)-\(g.day)",
+                    title: phaseTitle,
+                    body: L10n.yearEraLine(mm, language: settings.language, numerals: settings.numerals),
+                    gregorian: g,
+                    hour: 7,
+                    minute: 30
+                ) {
+                    scheduledCount += 1
+                }
+            }
+
+            let holidays = Holidays.holidays(for: mm)
+            if let holiday = holidays.first, scheduledCount < maxNotifications {
+                let shouldSchedule = (holiday.isThingyan && settings.thingyanReminderEnabled) ||
+                    (!holiday.isThingyan && settings.publicHolidaysReminderEnabled)
+                if shouldSchedule {
                     if scheduleNotification(
                         id: "holiday-\(g.year)-\(g.month)-\(g.day)",
                         title: L10n.text(holiday.title, language: settings.language),
@@ -76,6 +93,22 @@ public final class NotificationScheduler {
                         gregorian: g,
                         hour: 8,
                         minute: 0
+                    ) {
+                        scheduledCount += 1
+                    }
+                }
+            }
+
+            if settings.lunarEventsReminderEnabled {
+                for event in personalEvents where event.matches(mm) {
+                    if scheduledCount >= maxNotifications { break }
+                    if scheduleNotification(
+                        id: "lunar-event-\(event.id.uuidString)-\(g.year)-\(g.month)-\(g.day)",
+                        title: event.title,
+                        body: L10n.fullMyanmarDateString(mm, language: settings.language, numerals: settings.numerals),
+                        gregorian: g,
+                        hour: 8,
+                        minute: 30
                     ) {
                         scheduledCount += 1
                     }

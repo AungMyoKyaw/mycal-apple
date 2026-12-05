@@ -6,6 +6,7 @@ struct WatchTodayView: View {
 
     private var todayMM: MyanmarDate { CalendarEngine.myanmarDate(from: Date()) }
     private var sabbath: SabbathStatus { Almanac.sabbathStatus(for: todayMM) }
+    private var lunarEvents: [LunarEvent] { LunarEventStore.shared.events(matching: todayMM) }
 
     var body: some View {
         VStack(spacing: 6) {
@@ -35,6 +36,12 @@ struct WatchTodayView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(ThemeTokens.surfaceElevated, in: Capsule())
+            }
+            if let firstLunar = lunarEvents.first {
+                Label(firstLunar.title, systemImage: "sparkle")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(ThemeTokens.gold)
+                    .lineLimit(1)
             }
         }
         .padding(8)

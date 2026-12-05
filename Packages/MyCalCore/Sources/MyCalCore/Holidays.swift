@@ -11,8 +11,14 @@ public enum Holidays {
         var result: [MyanmarHoliday] = []
         let g = mm.gregorian
 
-        // Fixed Gregorian holidays
+        // Fixed Gregorian holidays (every year)
         switch (g.month, g.day) {
+        case (1, 1):
+            result.append(MyanmarHoliday(
+                date: g,
+                title: LocalizedText(en: "New Year's Day", my: "နှစ်သစ်ကူးနေ့"),
+                isThingyan: false
+            ))
         case (1, 4):
             result.append(MyanmarHoliday(
                 date: g,
@@ -23,6 +29,12 @@ public enum Holidays {
             result.append(MyanmarHoliday(
                 date: g,
                 title: LocalizedText(en: "Union Day", my: "ပြည်ထောင်စုနေ့"),
+                isThingyan: false
+            ))
+        case (2, 13):
+            result.append(MyanmarHoliday(
+                date: g,
+                title: LocalizedText(en: "Union Day Holiday", my: "ပြည်ထောင်စုနေ့ ရုံးပိတ်ရက်"),
                 isThingyan: false
             ))
         case (3, 2):
@@ -59,39 +71,41 @@ public enum Holidays {
             break
         }
 
-        // Thingyan & Myanmar New Year (check both current & next Myanmar year)
-        for yr in [mm.year, mm.year + 1] {
-            let th = ThingyanCalculator.thingyan(for: yr)
-            if g == th.akyo {
-                result.append(MyanmarHoliday(
-                    date: g,
-                    title: LocalizedText(en: "Thingyan Akyo", my: "သင်္ကြန်အကြိုနေ့"),
-                    isThingyan: true
-                ))
-            } else if g == th.akya {
-                result.append(MyanmarHoliday(
-                    date: g,
-                    title: LocalizedText(en: "Thingyan Akya", my: "သင်္ကြန်အကျနေ့"),
-                    isThingyan: true
-                ))
-            } else if th.akyat.contains(g) {
-                result.append(MyanmarHoliday(
-                    date: g,
-                    title: LocalizedText(en: "Thingyan Akyat", my: "သင်္ကြန်အကြတ်နေ့"),
-                    isThingyan: true
-                ))
-            } else if g == th.atat {
-                result.append(MyanmarHoliday(
-                    date: g,
-                    title: LocalizedText(en: "Thingyan Atat", my: "သင်္ကြန်အတက်နေ့"),
-                    isThingyan: true
-                ))
-            } else if g == th.newYearDay {
-                result.append(MyanmarHoliday(
-                    date: g,
-                    title: LocalizedText(en: "Myanmar New Year", my: "မြန်မာနှစ်ဆန်းတစ်ရက်နေ့"),
-                    isThingyan: true
-                ))
+        // Thingyan & Myanmar New Year always fall in April; skip expensive calculation on other months.
+        if g.month == 4 {
+            for yr in [mm.year, mm.year + 1] {
+                let th = ThingyanCalculator.thingyan(for: yr)
+                if g == th.akyo {
+                    result.append(MyanmarHoliday(
+                        date: g,
+                        title: LocalizedText(en: "Thingyan Akyo", my: "သင်္ကြန်အကြိုနေ့"),
+                        isThingyan: true
+                    ))
+                } else if g == th.akya {
+                    result.append(MyanmarHoliday(
+                        date: g,
+                        title: LocalizedText(en: "Thingyan Akya", my: "သင်္ကြန်အကျနေ့"),
+                        isThingyan: true
+                    ))
+                } else if th.akyat.contains(g) {
+                    result.append(MyanmarHoliday(
+                        date: g,
+                        title: LocalizedText(en: "Thingyan Akyat", my: "သင်္ကြန်အကြတ်နေ့"),
+                        isThingyan: true
+                    ))
+                } else if g == th.atat {
+                    result.append(MyanmarHoliday(
+                        date: g,
+                        title: LocalizedText(en: "Thingyan Atat", my: "သင်္ကြန်အတက်နေ့"),
+                        isThingyan: true
+                    ))
+                } else if g == th.newYearDay {
+                    result.append(MyanmarHoliday(
+                        date: g,
+                        title: LocalizedText(en: "Myanmar New Year", my: "မြန်မာနှစ်ဆန်းတစ်ရက်နေ့"),
+                        isThingyan: true
+                    ))
+                }
             }
         }
 
@@ -133,6 +147,38 @@ public enum Holidays {
             }
         }
 
+        if mm.month == .pyatho && mm.moonPhase == .waxing && mm.fortnightDay == 1 {
+            result.append(MyanmarHoliday(
+                date: g,
+                title: LocalizedText(en: "Kayin New Year", my: "ကရင်နှစ်သစ်ကူးနေ့"),
+                isThingyan: false
+            ))
+        }
+
+        if mm.month == .thadingyut && mm.moonPhase == .waxing && mm.fortnightDay == 14 {
+            result.append(MyanmarHoliday(
+                date: g,
+                title: LocalizedText(en: "Thadingyut Eve", my: "သီတင်းကျွတ်အကြိုနေ့"),
+                isThingyan: false
+            ))
+        }
+
+        if mm.month == .thadingyut && mm.moonPhase == .waning && mm.fortnightDay == 1 {
+            result.append(MyanmarHoliday(
+                date: g,
+                title: LocalizedText(en: "Thadingyut Holiday", my: "သီတင်းကျွတ်ရုံးပိတ်ရက်"),
+                isThingyan: false
+            ))
+        }
+
+        if mm.month == .tazaungmon && mm.moonPhase == .waxing && mm.fortnightDay == 14 {
+            result.append(MyanmarHoliday(
+                date: g,
+                title: LocalizedText(en: "Tazaungdaing Eve", my: "တန်ဆောင်တိုင်အကြိုနေ့"),
+                isThingyan: false
+            ))
+        }
+
         if mm.month == .tazaungmon && mm.moonPhase == .waning && mm.fortnightDay == 10 {
             result.append(MyanmarHoliday(
                 date: g,
@@ -141,6 +187,69 @@ public enum Holidays {
             ))
         }
 
+        // Chinese New Year & Eve (calculated every year via Chinese lunar calendar)
+        if let chineseHoliday = chineseNewYearHoliday(for: g) {
+            result.append(chineseHoliday)
+        }
+
+        // Announced year-specific public holidays (2026)
+        if g.year == 2026 {
+            switch (g.month, g.day) {
+            case (1, 2):
+                result.append(MyanmarHoliday(
+                    date: g,
+                    title: LocalizedText(en: "New Year's Holiday", my: "နှစ်သစ်ကူးရုံးပိတ်ရက်"),
+                    isThingyan: false
+                ))
+            case (5, 28):
+                result.append(MyanmarHoliday(
+                    date: g,
+                    title: LocalizedText(en: "Eid al-Adha", my: "အီးဒ်နေ့"),
+                    isThingyan: false
+                ))
+            default:
+                break
+            }
+        }
+
         return result
+    }
+
+    private static let chineseCalendar: Calendar = {
+        var cal = Calendar(identifier: .chinese)
+        cal.timeZone = TimeZone(identifier: "Asia/Yangon") ?? TimeZone(secondsFromGMT: 23400)!
+        return cal
+    }()
+
+    private static let yangonGregorian: Calendar = {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Yangon") ?? TimeZone(secondsFromGMT: 23400)!
+        return cal
+    }()
+
+    private static func chineseNewYearHoliday(for g: GregorianDate) -> MyanmarHoliday? {
+        guard g.month == 1 || g.month == 2 else { return nil }
+        guard let date = yangonGregorian.date(from: DateComponents(year: g.year, month: g.month, day: g.day, hour: 12)) else {
+            return nil
+        }
+        let comps = chineseCalendar.dateComponents([.month, .day, .isLeapMonth], from: date)
+        if comps.month == 1 && comps.day == 1 && !(comps.isLeapMonth ?? false) {
+            return MyanmarHoliday(
+                date: g,
+                title: LocalizedText(en: "Chinese New Year", my: "တရုတ်နှစ်သစ်ကူးနေ့"),
+                isThingyan: false
+            )
+        }
+        if let tomorrow = yangonGregorian.date(byAdding: .day, value: 1, to: date) {
+            let nextComps = chineseCalendar.dateComponents([.month, .day, .isLeapMonth], from: tomorrow)
+            if nextComps.month == 1 && nextComps.day == 1 && !(nextComps.isLeapMonth ?? false) {
+                return MyanmarHoliday(
+                    date: g,
+                    title: LocalizedText(en: "Chinese New Year Eve", my: "တရုတ်နှစ်သစ်ကူးအကြိုနေ့"),
+                    isThingyan: false
+                )
+            }
+        }
+        return nil
     }
 }

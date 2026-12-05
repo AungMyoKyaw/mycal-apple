@@ -7,6 +7,10 @@ struct MacMenuBarPopoverView: View {
     @Environment(\.openSettings) private var openSettings
     @Binding var selectedDate: Date
 
+    private var myanmarNumerals: NumeralStyle {
+        settings.language == .myanmar ? .myanmar : .western
+    }
+
     private var todayMM: MyanmarDate {
         CalendarEngine.myanmarDate(from: Date())
     }
@@ -24,13 +28,13 @@ struct MacMenuBarPopoverView: View {
             HStack(spacing: 12) {
                 MoonPhaseView(phase: todayMM.moonPhase, size: 30)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.fullMyanmarDateString(todayMM, language: settings.language, numerals: settings.numerals))
+                    Text(L10n.fullMyanmarDateString(todayMM, language: settings.language, numerals: myanmarNumerals))
                         .font(MyCalTypography.cardHeading(myanmar: true))
-                        .foregroundStyle(ThemeTokens.textPrimary)
+                        .foregroundStyle(.primary)
                         .myanmarSafe(lineSpacing: 2)
-                    Text(L10n.yearEraLine(todayMM, language: settings.language, numerals: settings.numerals))
+                    Text(L10n.yearEraLine(todayMM, language: settings.language, numerals: myanmarNumerals))
                         .font(MyCalTypography.myanmar(size: 11, weight: .medium))
-                        .foregroundStyle(ThemeTokens.textSecondary)
+                        .foregroundStyle(.secondary)
                         .myanmarSafe(lineSpacing: 2)
                 }
             }
@@ -69,8 +73,10 @@ struct MacMenuBarPopoverView: View {
                         .opacity(item.isCurrentMonth ? 1.0 : 0.35)
                         .onTapGesture {
                             selectedDate = item.date
-                            NSApp.activate(ignoringOtherApps: true)
-                            openWindow(id: "main")
+                            DispatchQueue.main.async {
+                                NSApp.activate()
+                                openWindow(id: "main")
+                            }
                         }
                 }
             }
@@ -96,30 +102,36 @@ struct MacMenuBarPopoverView: View {
 
             HStack {
                 Button {
-                    NSApp.activate(ignoringOtherApps: true)
-                    openWindow(id: "main")
+                    DispatchQueue.main.async {
+                        NSApp.activate()
+                        openWindow(id: "main")
+                    }
                 } label: {
                     Text("\(L10n.openMyCal(settings.language)) ⌘O")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(ThemeTokens.indigo)
                 }
                 .buttonStyle(.plain)
+                .keyboardShortcut("o", modifiers: .command)
 
                 Spacer()
 
                 Button {
-                    NSApp.activate(ignoringOtherApps: true)
-                    openSettings()
+                    DispatchQueue.main.async {
+                        NSApp.activate()
+                        openSettings()
+                    }
                 } label: {
                     Text("\(L10n.settingsTab(settings.language)) ⌘,")
                         .font(.system(size: 12))
                         .foregroundStyle(ThemeTokens.textSecondary)
                 }
                 .buttonStyle(.plain)
+                .keyboardShortcut(",", modifiers: .command)
             }
         }
         .padding(16)
         .frame(width: 340)
-        .background(ThemeTokens.surface)
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 }

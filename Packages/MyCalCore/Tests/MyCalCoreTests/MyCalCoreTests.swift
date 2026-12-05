@@ -50,13 +50,19 @@ final class MyCalCoreTests: XCTestCase {
         XCTAssertEqual(countdown.akya.year, 2027)
         XCTAssertEqual(countdown.akya.month, 4)
         XCTAssertTrue(countdown.daysRemaining >= 135 && countdown.daysRemaining <= 140)
+
+        // Cool-Emerald worked example: 1375 ME Atat = 2013-04-16, New Year = 2013-04-17
+        let th1375 = ThingyanCalculator.thingyan(for: 1375)
+        XCTAssertEqual(th1375.atat, GregorianDate(year: 2013, month: 4, day: 16))
+        XCTAssertEqual(th1375.newYearDay, GregorianDate(year: 2013, month: 4, day: 17))
     }
 
     func testBaydinCalculations() {
         let profile = Baydin.profile(for: GregorianDate(year: 1948, month: 1, day: 4))
         XCTAssertEqual(profile.westernZodiac.en, "Capricorn")
         XCTAssertEqual(profile.chineseZodiac.en, "Rat")
-        XCTAssertEqual(profile.numerologyRoot, 9)
+        XCTAssertEqual(profile.numerologyRoot, 4)
+        XCTAssertEqual(Baydin.profile(for: GregorianDate(year: 2026, month: 12, day: 29)).numerologyRoot, 2)
         XCTAssertEqual(Numerals.toMyanmar(1388), "၁၃၈၈")
         XCTAssertEqual(Numerals.toWestern("၁၃၈၈"), "1388")
         XCTAssertEqual(Numerals.toBurmeseWords(4), "လေး")
@@ -114,5 +120,26 @@ final class MyCalCoreTests: XCTestCase {
         }
         XCTAssertTrue(foundKason)
         XCTAssertTrue(foundThadingyut)
+
+        // New Year's Day (fixed every year)
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 1, day: 1)).contains { $0.title.en == "New Year's Day" })
+        // 3-day Thadingyut (Oct 25, 26, 27 in 2026)
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 10, day: 25)).contains { $0.title.en == "Thadingyut Eve" })
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 10, day: 26)).contains { $0.title.en == "Full Moon of Thadingyut" })
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 10, day: 27)).contains { $0.title.en == "Thadingyut Holiday" })
+        // 2-day Tazaungdaing (Nov 23, 24 in 2026)
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 11, day: 23)).contains { $0.title.en == "Tazaungdaing Eve" })
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 11, day: 24)).contains { $0.title.en == "Tazaungdaing" })
+        // Kayin New Year (Pyatho Waxing 1)
+        let kayinDate = CalendarEngine.gregorianDate(myanmarYear: 1388, month: .pyatho, moonPhase: .waxing, fortnightDay: 1)
+        XCTAssertTrue(Holidays.holidays(for: kayinDate).contains { $0.title.en == "Kayin New Year" })
+        // Union Day Holiday repeats every year (Feb 13)
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2027, month: 2, day: 13)).contains { $0.title.en == "Union Day Holiday" })
+        // Chinese New Year & Eve calculated every year (2026: Feb 16-17, 2027: Feb 5-6)
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 2, day: 16)).contains { $0.title.en == "Chinese New Year Eve" })
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 2, day: 17)).contains { $0.title.en == "Chinese New Year" })
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2027, month: 2, day: 6)).contains { $0.title.en == "Chinese New Year" })
+        // 2026 announced holidays
+        XCTAssertTrue(Holidays.holidays(for: GregorianDate(year: 2026, month: 5, day: 28)).contains { $0.title.en == "Eid al-Adha" })
     }
 }

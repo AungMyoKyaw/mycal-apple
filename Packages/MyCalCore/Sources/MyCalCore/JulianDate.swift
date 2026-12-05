@@ -24,11 +24,11 @@ public struct GregorianDate: Sendable, Equatable, Hashable {
 }
 
 public extension Calendar {
-    static var gregorianCivil: Calendar {
+    static let gregorianCivil: Calendar = {
         var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone.current
+        cal.timeZone = TimeZone.autoupdatingCurrent
         return cal
-    }
+    }()
 }
 
 public enum JulianDate {
@@ -60,6 +60,12 @@ public enum JulianDate {
         return GregorianDate(year: year, month: month, day: day)
     }
 
+    private static let utcGregorian: Calendar = {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        return cal
+    }()
+
     /// Convert fractional Julian Day Number to UTC Date preserving time.
     public static func julianToUTCDate(_ jd: Double) -> Date {
         let jdInt = Int(floor(jd))
@@ -71,9 +77,7 @@ public enum JulianDate {
         let minutes = Int(floor(totalSeconds.truncatingRemainder(dividingBy: 3600.0) / 60.0))
         let seconds = Int(floor(totalSeconds.truncatingRemainder(dividingBy: 60.0)))
 
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(secondsFromGMT: 0)!
-        return cal.date(from: DateComponents(
+        return utcGregorian.date(from: DateComponents(
             year: g.year,
             month: g.month,
             day: g.day,
