@@ -2,6 +2,21 @@
 
 Native Myanmar Calendar for macOS, iOS, iPadOS, and Apple Watch.
 
+[![Download on the App Store](https://img.shields.io/badge/App_Store-Download_MyCal-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/sg/app/mycal-myanmar-calendar/id6840354277)
+
+## Install
+
+- **App Store (macOS, iOS, iPadOS & Apple Watch)**: [Download MyCal on the App Store](https://apps.apple.com/sg/app/mycal-myanmar-calendar/id6840354277)
+- **Direct macOS Download**: Grab the latest universal macOS build from [GitHub Releases](https://github.com/AungMyoKyaw/mycal-apple/releases/latest)
+
+## Features
+
+- **Myanmar & Gregorian Calendar**: Zero-dependency Swift 6 conversion engine covering Thingyan, Watat, Moon Phases, Sabbath days, Yatyaza, Pyathada, Mahabote, Nagahle, and Baydin numerology.
+- **Myanmar Public Holidays**: Includes official Myanmar holidays, Thingyan, Thadingyut & Tazaungdaing periods, Kayin New Year, dynamic Chinese New Year, and annual announced holidays.
+- **Personal Lunar Events**: Create and track recurring Myanmar lunar-date birthdays, anniversaries, and observances across macOS, iOS, and Apple Watch.
+- **Search, Jump & Export**: Unified search across dates, holidays, and events; Jump to Date for Gregorian or Myanmar dates; `.ics` calendar export; monthly calendar printing; and `mycal://` deep link sharing.
+- **Apple Ecosystem Native**: macOS Menu Bar popover & desktop widgets, iOS/iPadOS Home & Lock Screen widgets, independent Apple Watch app & complications, Apple Calendar (EventKit) overlays, granular lunar reminders, and adaptive Light/Dark themes in English and Myanmar.
+
 ## Structure
 
 - `Packages/MyCalCore` — Zero-dependency Swift 6 package (Gregorian ↔ Myanmar conversion, Thingyan, Watat, Almanac, Holidays, Baydin).
@@ -16,9 +31,9 @@ For device signing, copy `Signing.xcconfig.example` to `Signing.xcconfig` and se
 ```sh
 swift test --package-path Packages/MyCalCore
 xcodegen generate
-xcodebuild -project MyCal.xcodeproj -scheme MyCalMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
-xcodebuild -project MyCal.xcodeproj -scheme MyCaliOS -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-xcodebuild -project MyCal.xcodeproj -scheme MyCalWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project MyCal.xcodeproj -scheme MyCalMac -destination 'platform=macOS' CODE_SIGN_ALLOWED=NO build
+xcodebuild -project MyCal.xcodeproj -scheme MyCaliOS -destination 'generic/platform=iOS Simulator' CODE_SIGN_ALLOWED=NO build
+xcodebuild -project MyCal.xcodeproj -scheme MyCalWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGN_ALLOWED=NO build
 ```
 
 ## CI/CD & App Store Release
