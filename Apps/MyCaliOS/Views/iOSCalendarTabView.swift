@@ -58,6 +58,8 @@ struct iOSCalendarTabView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
+                    calendarTopBar
+
                     if let milestone = nextMilestone {
                         radarStrip(milestone.item, daysAway: milestone.daysAway)
                     }
@@ -86,101 +88,11 @@ struct iOSCalendarTabView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             }
             .background(ThemeTokens.canvas)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showJumpToDate = true
-                    } label: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            HStack(spacing: 4) {
-                                Text(Self.monthYearFormatter.string(from: displayedMonth))
-                                    .font(.headline.weight(.bold))
-                                    .foregroundStyle(ThemeTokens.textPrimary)
-                                Image(systemName: "chevron.down")
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundStyle(ThemeTokens.textSecondary)
-                            }
-                            Text("\(L10n.monthName(displayedMM.month, language: settings.language)) \(L10n.formatNumber(displayedMM.year, numerals: myanmarNumerals))")
-                                .font(.custom("Noto Sans Myanmar", size: 11).weight(.medium))
-                                .foregroundStyle(ThemeTokens.textSecondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button(L10n.today(settings.language)) {
-                        withAnimation(.snappy) {
-                            let now = Date()
-                            displayedMonth = now
-                            selectedDate = now
-                        }
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(ThemeTokens.textPrimary)
-
-                    Button {
-                        showSearch = true
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(ThemeTokens.textPrimary)
-                    }
-                    .accessibilityLabel("Search")
-
-                    Menu {
-                        Button {
-                            shiftMonth(by: -1)
-                        } label: {
-                            Label(settings.language == .myanmar ? "ယခင်လ" : "Previous Month", systemImage: "chevron.left")
-                        }
-                        Button {
-                            shiftMonth(by: 1)
-                        } label: {
-                            Label(settings.language == .myanmar ? "နောက်လ" : "Next Month", systemImage: "chevron.right")
-                        }
-
-                        Divider()
-
-                        Button {
-                            showQuickAdd = true
-                        } label: {
-                            Label(L10n.addEvent(settings.language), systemImage: "calendar.badge.plus")
-                        }
-
-                        Button {
-                            CalendarPrintHelper.printMonth(
-                                displayedMonth: displayedMonth,
-                                language: settings.language,
-                                numerals: myanmarNumerals
-                            )
-                        } label: {
-                            Label(settings.language == .myanmar ? "ပရင့်ထုတ်ရန် / PDF" : "Print Month", systemImage: "printer")
-                        }
-
-                        Button {
-                            showICSExport = true
-                        } label: {
-                            Label(settings.language == .myanmar ? "Apple Calendar (.ics) ထုတ်ရန်" : "Export .ics Calendar…", systemImage: "square.and.arrow.up")
-                        }
-
-                        Divider()
-
-                        Button {
-                            showSettings = true
-                        } label: {
-                            Label(L10n.settingsTab(settings.language), systemImage: "gearshape")
-                        }
-                    } label: {
-                        Image(systemName: "gearshape")
-                            .foregroundStyle(ThemeTokens.textPrimary)
-                    }
-                    .accessibilityLabel("More")
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showSettings) {
                 iOSSettingsTabView()
                     .environment(settings)
@@ -247,6 +159,117 @@ struct iOSCalendarTabView: View {
             }
             .onChange(of: settings.visibleCalendarIDs) { _, _ in
                 eventKit.loadEvents(forMonthContaining: displayedMonth, settings: settings)
+            }
+        }
+    }
+
+    private var calendarTopBar: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Button {
+                showJumpToDate = true
+            } label: {
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 5) {
+                        Text(Self.monthYearFormatter.string(from: displayedMonth))
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundStyle(ThemeTokens.textPrimary)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                        Image(systemName: "chevron.down")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(ThemeTokens.textSecondary)
+                    }
+                    Text("\(L10n.monthName(displayedMM.month, language: settings.language)) \(L10n.formatNumber(displayedMM.year, numerals: myanmarNumerals))")
+                        .font(.custom("Noto Sans Myanmar", size: 12).weight(.medium))
+                        .foregroundStyle(ThemeTokens.textSecondary)
+                        .lineLimit(1)
+                        .myanmarSafe(lineSpacing: 1)
+                }
+            }
+            .buttonStyle(.plain)
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 7) {
+                Button {
+                    withAnimation(.snappy) {
+                        let now = Date()
+                        displayedMonth = now
+                        selectedDate = now
+                    }
+                } label: {
+                    Text(L10n.today(settings.language))
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(ThemeTokens.textPrimary)
+                        .padding(.horizontal, 12)
+                        .frame(height: 34)
+                        .background(ThemeTokens.surfaceSubtle, in: Capsule())
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    showSearch = true
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(ThemeTokens.textPrimary)
+                        .frame(width: 34, height: 34)
+                        .background(ThemeTokens.surfaceSubtle, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Search")
+
+                Menu {
+                    Button {
+                        shiftMonth(by: -1)
+                    } label: {
+                        Label(settings.language == .myanmar ? "ယခင်လ" : "Previous Month", systemImage: "chevron.left")
+                    }
+                    Button {
+                        shiftMonth(by: 1)
+                    } label: {
+                        Label(settings.language == .myanmar ? "နောက်လ" : "Next Month", systemImage: "chevron.right")
+                    }
+
+                    Divider()
+
+                    Button {
+                        showQuickAdd = true
+                    } label: {
+                        Label(L10n.addEvent(settings.language), systemImage: "calendar.badge.plus")
+                    }
+
+                    Button {
+                        CalendarPrintHelper.printMonth(
+                            displayedMonth: displayedMonth,
+                            language: settings.language,
+                            numerals: myanmarNumerals
+                        )
+                    } label: {
+                        Label(settings.language == .myanmar ? "ပရင့်ထုတ်ရန် / PDF" : "Print Month", systemImage: "printer")
+                    }
+
+                    Button {
+                        showICSExport = true
+                    } label: {
+                        Label(settings.language == .myanmar ? "Apple Calendar (.ics) ထုတ်ရန်" : "Export .ics Calendar…", systemImage: "square.and.arrow.up")
+                    }
+
+                    Divider()
+
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Label(L10n.settingsTab(settings.language), systemImage: "gearshape")
+                    }
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(ThemeTokens.textPrimary)
+                        .frame(width: 34, height: 34)
+                        .background(ThemeTokens.surfaceSubtle, in: Circle())
+                }
+                .accessibilityLabel("More")
             }
         }
     }
