@@ -1,69 +1,52 @@
-# MyCal — Apple Ecosystem Design System (DESIGN.md)
+# MyCal 2.0 — Ground-Up Redesign Specification (DESIGN.md)
 
-## 1. Visual Identity & Aesthetic Direction
-- **Product**: MyCal (`မြန်မာပြက္ခဒိန်`) — Native Myanmar Calendar for macOS, iOS, and Apple Watch.
-- **Aesthetic**: Modern Apple Native (iOS 26 / macOS 26 / watchOS 26 Liquid Glass with `.ultraThinMaterial` fallbacks for iOS 18 / macOS 15 / watchOS 11).
-- **Cultural Restraint**: System-native neutrals carry 90% of the chrome; two restrained semantic accents carry meaning:
-  - **Apple Calendar Vermilion**: Today, Selection, Public Holidays & Thingyan (`သင်္ကြန်`).
-  - **Warm Amber-Gold**: Full Moon (`လပြည့်`) & Sabbath (`ဥပုသ်နေ့`), with **Muted Amber** for Sabbath Eve (`အဖိတ်နေ့`).
+## 1. Product Philosophy — Built to Win & Keep Users
+- **Pure Calendar Craft**: Zero personal/persona clutter. Focused 100% on what Myanmar Calendar users actually open the app for every day: instant Burmese date & moon phase, Sabbath (`ဥပုသ်နေ့`) & Full Moon (`လပြည့်`) radar, official Public Holidays, Almanac (`ရက်ရာဇာ` / `ပြဿဒါး`), Baydin (`မဟာဘုတ်` / `နဂါးခေါင်း`), Thingyan countdown, bidirectional Converter, and effortless Apple Calendar / Widget / Menu Bar / Watch integration.
+- **Light-First Identity**: **Light Mode (`Celestial Paper & Liquid Glass`) is the explicit default** on first launch across iOS, macOS, Menu Bar, and Widgets. Dark Mode remains available as an opt-in preference (`Light (Default)` / `Dark` / `System`) in Settings; watchOS stays OLED pure black per Apple Watch guidelines.
+- **Navigation Simplification**: 3 iconic bottom tabs on iOS (`Calendar`, `Today`, `Converter`) with Settings in the top-right chrome, eliminating crowded 6-button nav bars and 5-card vertical scroll dumps.
 
-## 2. Color Tokens
+## 2. Semantic Color System
 ```yaml
 colors:
-  light:
-    canvas: "#F7F7F8"
+  light: # Default theme
+    canvas: "#F8F7F4"
     surface: "#FFFFFF"
-    surfaceElevated: "#FFFFFF"
-    surfaceSubtle: "#EFEFF1"
-    border: "#DCDCE0"
-    textPrimary: "#1D1D1F"
-    textSecondary: "#636366"
-    textTertiary: "#8E8E93"
-    gold: "#B45309"
-    goldSoft: "#FDF6E7"
-    vermilion: "#D93025"
-    vermilionSoft: "#FCECEB"
-    indigo: "#D93025"
-    indigoSoft: "#FCECEB"
-    sabbathEve: "#8C7355"
-    sabbathEveSoft: "#F5EFE6"
-  dark:
-    canvas: "#121214"
-    surface: "#1C1C1E"
-    surfaceElevated: "#242426"
-    surfaceSubtle: "#2C2C2E"
-    border: "#36363A"
-    textPrimary: "#F5F5F7"
-    textSecondary: "#98989D"
-    textTertiary: "#636366"
+    surfaceSubtle: "#F1EFEA"
+    hairline: "#E8E5DE"
+    inkPrimary: "#171615"
+    inkSecondary: "#6B6863"
+    inkTertiary: "#A8A49E"
+    accentInk: "#171615"
+    accentBlue: "#1D4ED8"
+    accentBlueSoft: "#EAF1FF"
+    vermilion: "#C82820"
+    vermilionSoft: "#FDF0EF"
+    gold: "#B4690E"
+    goldSoft: "#FEF6E6"
+    eve: "#8B7355"
+  dark: # Opt-in in Settings + OLED watchOS
+    canvas: "#0B0C10"
+    surface: "#16181F"
+    surfaceSubtle: "#22252F"
+    hairline: "#2A2D38"
+    inkPrimary: "#F5F5F7"
+    inkSecondary: "#989AA6"
+    inkTertiary: "#5E616E"
+    accentBlue: "#60A5FA"
+    accentBlueSoft: "#16243D"
+    vermilion: "#FF5A4E"
+    vermilionSoft: "#331717"
     gold: "#F5C451"
-    goldSoft: "#2B2312"
-    vermilion: "#FF453A"
-    vermilionSoft: "#2E1616"
-    indigo: "#FF453A"
-    indigoSoft: "#2E1616"
-    sabbathEve: "#B8A386"
-    sabbathEveSoft: "#252019"
+    goldSoft: "#2D2310"
 ```
 
 ## 3. Typography & Myanmar Script Safety
-- **Latin / Numerals**: SF Pro (`Helvetica Neue` in FigCraft master) with tabular numerals (`tnum`).
-- **Myanmar Unicode**: `Noto Sans Myanmar` (weights: Regular, Medium, SemiBold, Bold) with **minimum 1.45× line-height** and generous vertical padding so stacked Burmese consonants (`ဝဆွဲ`, `ယပင့်`, `အသတ်`, `တစ်ချောင်းငင်`) never clip.
-- **Scale**:
-  - Display Hero: 28pt Bold (lh 40pt)
-  - Screen Title: 20pt Bold (lh 29pt)
-  - Card Heading: 15pt SemiBold (lh 22pt)
-  - Body / Burmese Date: 13pt Medium (lh 20pt)
-  - Calendar Cell Gregorian: 14pt SemiBold
-  - Calendar Cell Myanmar: 10pt Medium (lh 15pt)
-  - Micro Badge / Watch Label: 10pt SemiBold (lh 14pt)
+- **Latin & Tabular Numerals**: SF Pro Display / Text (`font-variant-numeric: tabular-nums`).
+- **Myanmar Unicode**: `Noto Sans Myanmar` (400–700) with `line-height >= 1.5` so stacked Burmese consonants and vowels never clip.
 
-## 4. Iconography & Lunar Glyphs
-- **UI Icons**: Lucide vector paths in `.figcraft` mapped 1:1 to native **SF Symbols** in SwiftUI (`calendar`, `sun.max`, `moon.stars`, `sparkles`, `plus`, `sidebar.right`, `gearshape`, `bell`, `arrow.left.arrow.right`). Zero Unicode emojis as UI icons.
-- **Moon Phases**: Custom geometric vector discs (Waxing crescent, Golden Full Moon orb with halo, Waning gibbous, New Moon indigo ring).
-
-## 5. Platform Surfaces Covered in `design/mycal.figcraft`
-1. **01 Design System**: Color tokens (Light/Dark), Typography scale, Moon phase vectors, Calendar Day Cell anatomy.
-2. **02 macOS**: Main Window Month + Right Day Inspector (Dark & Light), Menu Bar Popover (Dark & Light), Desktop Widgets (Small & Medium), Quick Add Event sheet.
-3. **03 iOS**: Calendar Tab (Dark & Light), Today Tab, Converter & Baydin Tab, Settings Tab, Quick Add Event sheet, Home & Lock Screen Widgets.
-4. **04 watchOS**: 3-page Vertical TabView (Today, Upcoming Sabbath/Holidays, Thingyan Countdown) + 4 Complication families (Circular, Rectangular, Inline, Corner).
+## 4. Canvas Screens (v2 Light-First Rewrite)
+1. `screens/ios-calendar-light.html` (390×884) — Airy Month Grid + Next Milestone Pill + Unified Day Sheet + 3-Tab Liquid Glass Bar
+2. `screens/ios-today-almanac.html` (390×884) — Celestial Moon Hero + Sabbath & Thingyan Radar + Upcoming Milestones + Almanac Grid
+3. `screens/ios-converter-baydin.html` (390×884) — Bidirectional Date Converter + Instant Result Card + Full Baydin Birth Profile
+4. `screens/macos-main-light.html` (1440×900) — Tahoe Unified Window + Editorial Hairline Month Grid + Serene 324px Day Inspector
+5. `screens/macos-menubar-watch.html` (1280×884) — Light Menu Bar Popover + Light iOS Home Screen Widgets + OLED watchOS 26 Companion

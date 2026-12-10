@@ -16,26 +16,36 @@ public enum ThemeTokens {
         #endif
     }
 
-    public static let canvas = adaptive(light: 0xF7F7F8, dark: 0x121214)
-    public static let surface = adaptive(light: 0xFFFFFF, dark: 0x1C1C1E)
-    public static let surfaceElevated = adaptive(light: 0xFFFFFF, dark: 0x242426)
-    public static let surfaceSubtle = adaptive(light: 0xEFEFF1, dark: 0x2C2C2E)
-    public static let border = adaptive(light: 0xDCDCE0, dark: 0x36363A)
-    public static let textPrimary = adaptive(light: 0x1D1D1F, dark: 0xF5F5F7)
-    public static let textSecondary = adaptive(light: 0x636366, dark: 0x98989D)
-    public static let textTertiary = adaptive(light: 0x8E8E93, dark: 0x636366)
+    // Celestial Paper (Light Default) & Obsidian (Dark Opt-in / watchOS)
+    public static let canvas = adaptive(light: 0xF8F7F4, dark: 0x0B0C10)
+    public static let surface = adaptive(light: 0xFFFFFF, dark: 0x16181F)
+    public static let surfaceElevated = adaptive(light: 0xFFFFFF, dark: 0x1E212B)
+    public static let surfaceSubtle = adaptive(light: 0xF1EFEA, dark: 0x22252F)
+    public static let border = adaptive(light: 0xE8E5DE, dark: 0x2A2D38)
 
-    public static let gold = adaptive(light: 0xB45309, dark: 0xF5C451)
-    public static let goldSoft = adaptive(light: 0xFDF6E7, dark: 0x2B2312)
+    public static let textPrimary = adaptive(light: 0x171615, dark: 0xF5F5F7)
+    public static let textSecondary = adaptive(light: 0x6B6863, dark: 0x989AA6)
+    public static let textTertiary = adaptive(light: 0xA8A49E, dark: 0x5E616E)
 
-    public static let vermilion = adaptive(light: 0xD93025, dark: 0xFF453A)
-    public static let vermilionSoft = adaptive(light: 0xFCECEB, dark: 0x2E1616)
+    // Today & Primary Ink Accent
+    public static let accentInk = adaptive(light: 0x171615, dark: 0xF5F5F7)
+    public static let accentInkForeground = adaptive(light: 0xFFFFFF, dark: 0x0B0C10)
 
-    public static let indigo = adaptive(light: 0xD93025, dark: 0xFF453A)
-    public static let indigoSoft = adaptive(light: 0xFCECEB, dark: 0x2E1616)
+    // Celestial Blue (Selection, Interactive Controls, Apple Calendar)
+    public static let indigo = adaptive(light: 0x1D4ED8, dark: 0x60A5FA)
+    public static let indigoSoft = adaptive(light: 0xEAF1FF, dark: 0x16243D)
 
-    public static let sabbathEve = adaptive(light: 0x8C7355, dark: 0xB8A386)
-    public static let sabbathEveSoft = adaptive(light: 0xF5EFE6, dark: 0x252019)
+    // Pagoda Gold (Full Moon, New Moon, Sabbath)
+    public static let gold = adaptive(light: 0xB4690E, dark: 0xF5C451)
+    public static let goldSoft = adaptive(light: 0xFEF6E6, dark: 0x2D2310)
+
+    // Burmese Lacquer Vermilion (Public Holidays, Thingyan, Sundays)
+    public static let vermilion = adaptive(light: 0xC82820, dark: 0xFF5A4E)
+    public static let vermilionSoft = adaptive(light: 0xFDF0EF, dark: 0x331717)
+
+    // Muted Bronze (Sabbath Eve)
+    public static let sabbathEve = adaptive(light: 0x8B7355, dark: 0xB8A386)
+    public static let sabbathEveSoft = adaptive(light: 0xF5EFE6, dark: 0x262018)
 }
 
 public extension Color {

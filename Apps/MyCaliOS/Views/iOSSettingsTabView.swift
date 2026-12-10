@@ -106,7 +106,6 @@ struct iOSSettingsTabView: View {
             Toggle(settings.language == .myanmar ? "ရုံးပိတ်ရက်များ" : "Public Holidays (8:00 AM)", isOn: $bindable.publicHolidaysReminderEnabled)
             Toggle(settings.language == .myanmar ? "သင်္ကြန်ရက်များ" : "Thingyan & New Year (8:00 AM)", isOn: $bindable.thingyanReminderEnabled)
             Toggle(settings.language == .myanmar ? "လပြည့် / လကွယ်နေ့များ" : "Full Moon & New Moon (7:30 AM)", isOn: $bindable.fullNewMoonReminderEnabled)
-            Toggle(settings.language == .myanmar ? "ကိုယ်ပိုင် မြန်မာရက်ပွဲများ" : "Personal Lunar Events (8:30 AM)", isOn: $bindable.lunarEventsReminderEnabled)
         }
     }
 

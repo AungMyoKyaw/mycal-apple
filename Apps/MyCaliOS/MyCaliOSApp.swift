@@ -3,6 +3,7 @@ import MyCalCore
 
 enum iOSTab: Hashable {
     case calendar
+    case today
     case converter
 }
 
@@ -22,6 +23,14 @@ struct MyCaliOSApp: App {
                         displayedMonth: $displayedMonth,
                         selectedDate: $selectedDate
                     )
+                }
+
+                Tab(L10n.today(settings.language), systemImage: "sun.max", value: .today) {
+                    iOSTodayTabView(onSelectDate: { date in
+                        displayedMonth = date
+                        selectedDate = date
+                        selectedTab = .calendar
+                    })
                 }
 
                 Tab(L10n.converterTab(settings.language), systemImage: "arrow.left.arrow.right", value: .converter) {

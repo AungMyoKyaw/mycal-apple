@@ -139,6 +139,14 @@ struct iOSConverterTabView: View {
                 )
             }
         }
+
+        let baydin = Baydin.profile(for: mm.gregorian)
+        Section(settings.language == .myanmar ? "ဗေဒင်နှင့် ပြက္ခဒိန်" : "Baydin & Almanac Profile") {
+            LabeledContent(settings.language == .myanmar ? "နေ့နံ" : "Myanmar Zodiac", value: L10n.text(baydin.myanmarAnimal, language: settings.language))
+            LabeledContent(settings.language == .myanmar ? "မဟာဘုတ်" : "Mahabote", value: L10n.text(baydin.maharbote, language: settings.language))
+            LabeledContent(settings.language == .myanmar ? "ရက်ကောင်း" : "Almanac Quality", value: L10n.text(almanac.dayQuality, language: settings.language))
+            LabeledContent(settings.language == .myanmar ? "နဂါးလှည့်" : "Nagahle", value: L10n.text(almanac.nagahle, language: settings.language))
+        }
     }
 
     @ViewBuilder

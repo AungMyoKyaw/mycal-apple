@@ -134,8 +134,8 @@ public final class AppSettings {
         let numRaw = defaults.string(forKey: "numerals") ?? NumeralStyle.myanmar.rawValue
         self.numerals = NumeralStyle(rawValue: numRaw) ?? .myanmar
 
-        let themeRaw = defaults.string(forKey: "theme") ?? AppTheme.system.rawValue
-        self.theme = AppTheme(rawValue: themeRaw) ?? .system
+        let themeRaw = defaults.string(forKey: "theme") ?? AppTheme.light.rawValue
+        self.theme = AppTheme(rawValue: themeRaw) ?? .light
 
         if defaults.object(forKey: "overlayAppleEvents") == nil {
             self.overlayAppleEvents = true

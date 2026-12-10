@@ -5,21 +5,14 @@ struct WatchTodayView: View {
     @Environment(AppSettings.self) private var settings
 
     private var todayMM: MyanmarDate { CalendarEngine.myanmarDate(from: Date()) }
-    private var sabbath: SabbathStatus { Almanac.sabbathStatus(for: todayMM) }
-    private var lunarEvents: [LunarEvent] { LunarEventStore.shared.events(matching: todayMM) }
+    private var almanac: AlmanacInfo { Almanac.info(for: todayMM) }
 
     var body: some View {
         VStack(spacing: 6) {
-            MoonPhaseView(phase: todayMM.moonPhase, size: 32)
-            Text(L10n.monthName(todayMM.month, language: settings.language))
-                .font(MyCalTypography.myanmar(size: 15, weight: .semibold))
-                .foregroundStyle(ThemeTokens.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .myanmarSafe(lineSpacing: 2)
+            MoonPhaseView(phase: todayMM.moonPhase, size: 34)
             Text(L10n.fullMyanmarDateString(todayMM, language: settings.language, numerals: settings.numerals))
-                .font(MyCalTypography.myanmar(size: 12, weight: .medium))
-                .foregroundStyle(ThemeTokens.gold)
+                .font(MyCalTypography.myanmar(size: 14, weight: .bold))
+                .foregroundStyle(ThemeTokens.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .myanmarSafe(lineSpacing: 2)
@@ -28,20 +21,22 @@ struct WatchTodayView: View {
                 .foregroundStyle(ThemeTokens.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-                .myanmarSafe(lineSpacing: 2)
-            if let badge = sabbath.localized {
+                .myanmarSafe(lineSpacing: 1)
+
+            if let badge = almanac.sabbath.localized {
                 Text(L10n.text(badge, language: settings.language))
                     .font(.custom("Noto Sans Myanmar", size: 10).weight(.semibold))
-                    .foregroundStyle(sabbath == .sabbath ? ThemeTokens.gold : ThemeTokens.sabbathEve)
-                    .padding(.horizontal, 8)
+                    .foregroundStyle(almanac.sabbath == .sabbath ? ThemeTokens.gold : ThemeTokens.sabbathEve)
+                    .padding(.horizontal, 9)
                     .padding(.vertical, 3)
-                    .background(ThemeTokens.surfaceElevated, in: Capsule())
-            }
-            if let firstLunar = lunarEvents.first {
-                Label(firstLunar.title, systemImage: "sparkle")
-                    .font(.system(size: 10, weight: .medium))
+                    .background(ThemeTokens.goldSoft, in: Capsule())
+            } else if almanac.isYatyaza {
+                Text(L10n.text(almanac.dayQuality, language: settings.language))
+                    .font(.custom("Noto Sans Myanmar", size: 10).weight(.semibold))
                     .foregroundStyle(ThemeTokens.gold)
-                    .lineLimit(1)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 3)
+                    .background(ThemeTokens.goldSoft, in: Capsule())
             }
         }
         .padding(8)

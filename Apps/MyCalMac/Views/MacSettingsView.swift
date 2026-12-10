@@ -71,7 +71,6 @@ struct MacSettingsView: View {
                 Toggle("Public Holidays (8:00 AM)", isOn: $settings.publicHolidaysReminderEnabled)
                 Toggle("Thingyan & Myanmar New Year (8:00 AM)", isOn: $settings.thingyanReminderEnabled)
                 Toggle("Full Moon & New Moon (7:30 AM)", isOn: $settings.fullNewMoonReminderEnabled)
-                Toggle("Personal Lunar Events (8:30 AM)", isOn: $settings.lunarEventsReminderEnabled)
             }
 
             Section("Export") {

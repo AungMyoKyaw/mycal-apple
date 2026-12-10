@@ -2,6 +2,14 @@
 
 All notable changes to MyCal will be documented in this file.
 
+## [2.0.0] - 2026-12-10
+
+### Changed
+- **Celestial Paper & Liquid Glass Redesign**: Rebuilt the entire iOS, macOS, Menu Bar, Widget, and watchOS visual system around Light-First Warm Alabaster Paper (`#F8F7F4`), crisp hairline month grids, and separated semantic color tokens (Ink Today badge, Celestial Blue selection/controls, Pagoda Gold Full Moon & Sabbath, Burmese Lacquer Vermilion Holidays/Sundays).
+- **Light Mode Default**: App now defaults to Light Mode on first launch, with `Dark` and `System` available as opt-in preferences in Settings (watchOS remains OLED black).
+- **Streamlined 3-Tab iOS Navigation**: Focused iOS around `Calendar`, `Today`, and `Converter` with Settings cleanly tucked into the top bar, an instant Next Sabbath & Full Moon radar strip, and a unified Day Detail card.
+- **Decluttered macOS Inspector & Pure Calendar Focus**: Replaced stacked boxed cards with a serene 324px grouped inspector, added Baydin & Almanac readouts to Converter, upgraded Medium Widgets with upcoming milestones, and removed Personal Lunar Event UI clutter.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added

@@ -8,15 +8,11 @@ struct MacDayInspectorView: View {
 
     @State private var showQuickAdd = false
     @State private var editingAppleEvent: CalendarEventItem?
-    @State private var showLunarEditor = false
-    @State private var editingLunarEvent: LunarEvent?
     @State private var copiedFeedback = false
-
-    private let lunarStore = LunarEventStore.shared
 
     private static let fullGregorianFormatter: DateFormatter = {
         let fmt = DateFormatter()
-        fmt.dateStyle = .full
+        fmt.dateFormat = "EEEE, MMM d, yyyy"
         return fmt
     }()
 
@@ -41,11 +37,11 @@ struct MacDayInspectorView: View {
     }
 
     private var appleEvents: [CalendarEventItem] {
-        eventKit.events(on: mm.gregorian)
+        settings.overlayAppleEvents ? eventKit.events(on: mm.gregorian) : []
     }
 
-    private var lunarEvents: [LunarEvent] {
-        lunarStore.events(matching: mm)
+    private var upcoming: [Almanac.UpcomingEvent] {
+        Almanac.upcomingSabbathAndHolidays(from: mm.gregorian, limit: 3)
     }
 
     private var countdown: (targetYear: Int, akya: GregorianDate, newYearDay: GregorianDate, daysRemaining: Int) {
@@ -53,23 +49,33 @@ struct MacDayInspectorView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                heroCard
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    heroSection
+                    Divider().overlay(ThemeTokens.border)
 
-                if !holidays.isEmpty {
-                    holidaysSection
+                    if !holidays.isEmpty {
+                        holidaysSection
+                        Divider().overlay(ThemeTokens.border)
+                    }
+
+                    almanacBaydinSection
+                    Divider().overlay(ThemeTokens.border)
+
+                    upcomingSection
+
+                    if settings.overlayAppleEvents {
+                        Divider().overlay(ThemeTokens.border)
+                        appleEventsSection
+                    }
                 }
-
-                appleEventsSection
-                lunarEventsSection
-                almanacSection
-                baydinSection
-                thingyanCard
             }
-            .padding(16)
+
+            Divider().overlay(ThemeTokens.border)
+            thingyanFooter
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(ThemeTokens.canvas)
         .sheet(isPresented: $showQuickAdd) {
             MacQuickAddSheet(initialDate: selectedDate)
                 .environment(settings)
@@ -80,54 +86,44 @@ struct MacDayInspectorView: View {
                 .environment(settings)
                 .environment(eventKit)
         }
-        .sheet(isPresented: $showLunarEditor) {
-            LunarEventEditorSheet(initialDate: selectedDate)
-                .environment(settings)
-        }
-        .sheet(item: $editingLunarEvent) { ev in
-            LunarEventEditorSheet(initialDate: selectedDate, existingEvent: ev)
-                .environment(settings)
-        }
     }
 
-    private var heroCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private var heroSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                MoonPhaseView(phase: mm.moonPhase, size: 30)
+                MoonPhaseView(phase: mm.moonPhase, size: 40)
                     .padding(.top, 2)
 
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(Self.fullGregorianFormatter.string(from: selectedDate))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(ThemeTokens.textSecondary)
 
                     Text(L10n.fullMyanmarDateString(mm, language: settings.language, numerals: myanmarNumerals))
-                        .font(.custom("Noto Sans Myanmar", size: 17).weight(.semibold))
-                        .foregroundStyle(.primary)
+                        .font(.custom("Noto Sans Myanmar", size: 17).weight(.bold))
+                        .foregroundStyle(ThemeTokens.textPrimary)
                         .myanmarSafe(lineSpacing: 3)
+
+                    Text(L10n.yearEraLine(mm, language: settings.language, numerals: myanmarNumerals))
+                        .font(MyCalTypography.myanmar(size: 11.5, weight: .regular))
+                        .foregroundStyle(ThemeTokens.textSecondary)
+                        .myanmarSafe(lineSpacing: 1)
                 }
             }
 
-            Text(L10n.yearEraLine(mm, language: settings.language, numerals: myanmarNumerals))
-                .font(MyCalTypography.myanmar(size: 12, weight: .regular))
-                .foregroundStyle(.secondary)
-                .myanmarSafe(lineSpacing: 2)
+            if let badge = almanac.sabbath.localized {
+                Text(L10n.text(badge, language: settings.language))
+                    .font(MyCalTypography.microBadge)
+                    .foregroundStyle(almanac.sabbath == .sabbath ? ThemeTokens.gold : ThemeTokens.sabbathEve)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(
+                        almanac.sabbath == .sabbath ? ThemeTokens.goldSoft : ThemeTokens.sabbathEveSoft,
+                        in: Capsule()
+                    )
+            }
 
-            HStack(spacing: 8) {
-                if let badge = almanac.sabbath.localized {
-                    Text(L10n.text(badge, language: settings.language))
-                        .font(MyCalTypography.microBadge)
-                        .foregroundStyle(almanac.sabbath == .sabbath ? ThemeTokens.gold : ThemeTokens.sabbathEve)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(
-                            almanac.sabbath == .sabbath ? ThemeTokens.goldSoft : ThemeTokens.sabbathEveSoft,
-                            in: Capsule()
-                        )
-                }
-
-                Spacer()
-
+            HStack(spacing: 7) {
                 Button {
                     let text = DateShareHelper.formattedSummary(
                         for: selectedDate,
@@ -145,10 +141,13 @@ struct MacDayInspectorView: View {
                         copiedFeedback ? (settings.language == .myanmar ? "ကူးပြီး" : "Copied") : (settings.language == .myanmar ? "ကူးယူ" : "Copy"),
                         systemImage: copiedFeedback ? "checkmark" : "doc.on.doc"
                     )
-                    .font(.caption.weight(.medium))
+                    .font(.caption.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                    .background(ThemeTokens.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(ThemeTokens.border, lineWidth: 1))
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(.plain)
 
                 ShareLink(
                     item: DateShareHelper.formattedSummary(
@@ -157,59 +156,129 @@ struct MacDayInspectorView: View {
                         numerals: myanmarNumerals
                     )
                 ) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.caption.weight(.medium))
+                    Label(settings.language == .myanmar ? "မျှဝေ" : "Share", systemImage: "square.and.arrow.up")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .background(ThemeTokens.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(ThemeTokens.border, lineWidth: 1))
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(.plain)
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 1)
-        )
+        .padding(18)
     }
 
     private var holidaysSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(settings.language == .myanmar ? "ရုံးပိတ်ရက်များ" : "Public Holidays")
-                .font(MyCalTypography.myanmar(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .myanmarSafe(lineSpacing: 2)
+            Text(settings.language == .myanmar ? "ရုံးပိတ်ရက်များ" : "PUBLIC HOLIDAYS")
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(ThemeTokens.textSecondary)
 
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(holidays) { holiday in
-                    HStack(spacing: 10) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(ThemeTokens.vermilion)
-                            .frame(width: 3, height: 18)
-                        Text(L10n.text(holiday.title, language: settings.language))
-                            .font(MyCalTypography.body(myanmar: settings.language == .myanmar))
-                            .foregroundStyle(ThemeTokens.vermilion)
-                            .myanmarSafe(lineSpacing: 2)
+            ForEach(holidays) { holiday in
+                HStack(spacing: 8) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(ThemeTokens.vermilion)
+                        .frame(width: 3, height: 18)
+                    Text(L10n.text(holiday.title, language: settings.language))
+                        .font(MyCalTypography.body(myanmar: settings.language == .myanmar))
+                        .foregroundStyle(ThemeTokens.vermilion)
+                        .myanmarSafe(lineSpacing: 2)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ThemeTokens.vermilionSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            }
+        }
+        .padding(18)
+    }
+
+    private var almanacBaydinSection: some View {
+        let cols = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(settings.language == .myanmar ? "ပြက္ခဒိန်နှင့် ဗေဒင်" : "ALMANAC & BAYDIN")
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(ThemeTokens.textSecondary)
+
+            LazyVGrid(columns: cols, spacing: 8) {
+                kvBox(
+                    settings.language == .myanmar ? "ရက်ကောင်း" : "Day Quality",
+                    L10n.text(almanac.dayQuality, language: settings.language),
+                    highlight: almanac.isYatyaza ? ThemeTokens.gold : (almanac.isPyathada ? ThemeTokens.vermilion : ThemeTokens.textPrimary)
+                )
+                kvBox(
+                    settings.language == .myanmar ? "မဟာဘုတ်" : "Mahabote",
+                    L10n.text(baydin.maharbote, language: settings.language),
+                    highlight: ThemeTokens.indigo
+                )
+                kvBox(
+                    settings.language == .myanmar ? "နဂါးလှည့်" : "Nagahle",
+                    L10n.text(almanac.nagahle, language: settings.language)
+                )
+                kvBox(
+                    settings.language == .myanmar ? "နေ့နံ" : "Weekday",
+                    L10n.text(baydin.myanmarAnimal, language: settings.language)
+                )
+            }
+        }
+        .padding(18)
+    }
+
+    private func kvBox(_ label: String, _ value: String, highlight: Color = ThemeTokens.textPrimary) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(label)
+                .font(.system(size: 9.5, weight: .bold))
+                .foregroundStyle(ThemeTokens.textSecondary)
+                .textCase(.uppercase)
+            Text(value)
+                .font(.custom("Noto Sans Myanmar", size: 12.5).weight(.bold))
+                .foregroundStyle(highlight)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .myanmarSafe(lineSpacing: 1)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ThemeTokens.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(ThemeTokens.border, lineWidth: 1))
+    }
+
+    private var upcomingSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(settings.language == .myanmar ? "လာမည့် နေ့ထူးနေ့မြတ်များ" : "UPCOMING MILESTONES")
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(ThemeTokens.textSecondary)
+
+            VStack(spacing: 0) {
+                ForEach(Array(upcoming.enumerated()), id: \.element.id) { idx, item in
+                    HStack {
+                        Text(L10n.text(item.title, language: settings.language))
+                            .font(.custom("Noto Sans Myanmar", size: 12.5).weight(.semibold))
+                            .foregroundStyle(item.kind == .holiday ? ThemeTokens.vermilion : ThemeTokens.gold)
+                            .lineLimit(1)
+                        Spacer()
+                        Text("\(item.date.month)/\(item.date.day)")
+                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(ThemeTokens.textSecondary)
+                    }
+                    .padding(.vertical, 8)
+
+                    if idx < upcoming.count - 1 {
+                        Divider().overlay(ThemeTokens.border)
                     }
                 }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 1)
-            )
         }
+        .padding(18)
     }
 
     private var appleEventsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(settings.language == .myanmar ? "Apple Calendar ပွဲများ" : "Apple Calendar Events")
-                    .font(MyCalTypography.myanmar(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .myanmarSafe(lineSpacing: 2)
+                Text(settings.language == .myanmar ? "APPLE CALENDAR" : "APPLE CALENDAR")
+                    .font(.system(size: 10.5, weight: .bold))
+                    .foregroundStyle(ThemeTokens.textSecondary)
                 Spacer()
                 Button {
                     showQuickAdd = true
@@ -221,223 +290,60 @@ struct MacDayInspectorView: View {
                 .foregroundStyle(ThemeTokens.indigo)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
-                if appleEvents.isEmpty {
-                    Text(settings.language == .myanmar ? "ပွဲများ မရှိသေးပါ" : "No events")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                } else {
-                    ForEach(appleEvents) { ev in
-                        HStack(spacing: 8) {
-                            Circle()
-                                .fill(ev.color)
-                                .frame(width: 7, height: 7)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(ev.title)
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(.primary)
-                                    .lineLimit(2)
-                                Text(ev.isAllDay ? (settings.language == .myanmar ? "တစ်နေ့လုံး" : "All day") : ev.startDate.formatted(date: .omitted, time: .shortened))
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Button {
-                                editingAppleEvent = ev
-                            } label: {
-                                Image(systemName: "pencil")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 1)
-            )
-        }
-    }
-
-    private var lunarEventsSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(settings.language == .myanmar ? "ကိုယ်ပိုင် မြန်မာရက်ပွဲများ" : "Personal Lunar Events")
-                    .font(MyCalTypography.myanmar(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .myanmarSafe(lineSpacing: 2)
-                Spacer()
-                Button {
-                    showLunarEditor = true
-                } label: {
-                    Image(systemName: "plus.circle")
-                        .font(.caption)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(ThemeTokens.gold)
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                if lunarEvents.isEmpty {
-                    Text(settings.language == .myanmar ? "မြန်မာရက်ပွဲ မရှိသေးပါ" : "No lunar events on this day")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                } else {
-                    ForEach(lunarEvents) { ev in
-                        HStack(spacing: 8) {
-                            Image(systemName: "sparkle")
-                                .font(.caption)
-                                .foregroundStyle(ThemeTokens.gold)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(ev.title)
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(.primary)
-                                if !ev.notes.isEmpty {
-                                    Text(ev.notes)
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(2)
-                                }
-                            }
-                            Spacer()
-                            Button {
-                                editingLunarEvent = ev
-                            } label: {
-                                Image(systemName: "pencil")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 1)
-            )
-        }
-    }
-
-    private var almanacSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(settings.language == .myanmar ? "ပြက္ခဒိန် အချက်အလက်" : "Almanac")
-                .font(MyCalTypography.myanmar(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .myanmarSafe(lineSpacing: 2)
-
-            VStack(spacing: 8) {
-                row(
-                    settings.language == .myanmar ? "ရက်ကောင်းရက်မြတ်" : "Day Quality",
-                    L10n.text(almanac.dayQuality, language: settings.language),
-                    highlight: almanac.isYatyaza ? ThemeTokens.gold : (almanac.isPyathada ? ThemeTokens.vermilion : .primary)
-                )
-                Divider()
-                row(
-                    settings.language == .myanmar ? "နဂါးလှည့်" : "Nagahle",
-                    L10n.text(almanac.nagahle, language: settings.language)
-                )
-            }
-            .padding(12)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 1)
-            )
-        }
-    }
-
-    private var baydinSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(settings.language == .myanmar ? "ဗေဒင် အကျဉ်းချုပ်" : "Baydin")
-                .font(MyCalTypography.myanmar(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .myanmarSafe(lineSpacing: 2)
-
-            VStack(spacing: 8) {
-                row(
-                    settings.language == .myanmar ? "မဟာဘုတ်" : "Maharbote",
-                    L10n.text(baydin.maharbote, language: settings.language),
-                    highlight: ThemeTokens.gold
-                )
-                Divider()
-                row(
-                    settings.language == .myanmar ? "နေ့နံ" : "Animal",
-                    L10n.text(baydin.myanmarAnimal, language: settings.language)
-                )
-                Divider()
-                row(
-                    settings.language == .myanmar ? "ရာသီခွင်" : "Western Zodiac",
-                    L10n.text(baydin.westernZodiac, language: settings.language)
-                )
-                Divider()
-                row(
-                    settings.language == .myanmar ? "တရုတ်နှစ်" : "Chinese Zodiac",
-                    L10n.text(baydin.chineseZodiac, language: settings.language)
-                )
-                Divider()
-                row(
-                    settings.language == .myanmar ? "ဂဏန်းဗေဒင်" : "Numerology",
-                    L10n.formatNumber(baydin.numerologyRoot, numerals: myanmarNumerals)
-                )
-            }
-            .padding(12)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 1)
-            )
-        }
-    }
-
-    private func row(_ label: String, _ value: String, highlight: Color = .primary) -> some View {
-        HStack {
-            Text(label)
-                .font(MyCalTypography.myanmar(size: 12, weight: .regular))
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value)
-                .font(.custom("Noto Sans Myanmar", size: 12).weight(.medium))
-                .foregroundStyle(highlight)
-                .myanmarSafe(lineSpacing: 2)
-        }
-    }
-
-    private var thingyanCard: some View {
-        let akyaDateStr = "\(countdown.akya.month)/\(countdown.akya.day)/\(String(countdown.akya.year))"
-        let subtitle: String = {
-            let daysStr = L10n.formatNumber(countdown.daysRemaining, numerals: myanmarNumerals)
-            if settings.language == .myanmar {
-                return "အကျနေ့ (\(akyaDateStr)) အထိ \(daysStr) ရက်"
+            if appleEvents.isEmpty {
+                Text(settings.language == .myanmar ? "ပွဲများ မရှိသေးပါ" : "No events on this day")
+                    .font(.caption)
+                    .foregroundStyle(ThemeTokens.textTertiary)
             } else {
-                return "\(daysStr) days until Akya (\(akyaDateStr))"
+                ForEach(appleEvents) { ev in
+                    HStack(spacing: 8) {
+                        Circle().fill(ev.color).frame(width: 7, height: 7)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(ev.title)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(ThemeTokens.textPrimary)
+                                .lineLimit(2)
+                            Text(ev.isAllDay ? (settings.language == .myanmar ? "တစ်နေ့လုံး" : "All day") : ev.startDate.formatted(date: .omitted, time: .shortened))
+                                .font(.caption2)
+                                .foregroundStyle(ThemeTokens.textSecondary)
+                        }
+                        Spacer()
+                        Button {
+                            editingAppleEvent = ev
+                        } label: {
+                            Image(systemName: "pencil")
+                                .font(.caption)
+                                .foregroundStyle(ThemeTokens.textSecondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.vertical, 3)
+                }
             }
-        }()
-
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("\(settings.language == .myanmar ? "သင်္ကြန်" : "Thingyan") \(L10n.formatNumber(countdown.targetYear, numerals: myanmarNumerals))")
-                .font(.custom("Noto Sans Myanmar", size: 13).weight(.semibold))
-                .foregroundStyle(ThemeTokens.vermilion)
-                .myanmarSafe(lineSpacing: 2)
-            Text(subtitle)
-                .font(MyCalTypography.myanmar(size: 12, weight: .regular))
-                .foregroundStyle(.secondary)
-                .myanmarSafe(lineSpacing: 2)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ThemeTokens.vermilionSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(ThemeTokens.vermilion.opacity(0.35), lineWidth: 1)
-        )
+        .padding(18)
+    }
+
+    private var thingyanFooter: some View {
+        let akyaDateStr = "\(countdown.akya.month)/\(countdown.akya.day)/\(String(countdown.akya.year))"
+        let daysStr = L10n.formatNumber(countdown.daysRemaining, numerals: myanmarNumerals)
+
+        return HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(settings.language == .myanmar ? "သင်္ကြန် \(L10n.formatNumber(countdown.targetYear, numerals: myanmarNumerals))" : "THINGYAN \(countdown.targetYear)")
+                    .font(.system(size: 10.5, weight: .bold))
+                    .foregroundStyle(ThemeTokens.vermilion)
+                Text(settings.language == .myanmar ? "အကျနေ့ · \(akyaDateStr)" : "Akya Day · \(akyaDateStr)")
+                    .font(MyCalTypography.myanmar(size: 11.5, weight: .regular))
+                    .foregroundStyle(ThemeTokens.textSecondary)
+            }
+            Spacer()
+            Text(settings.language == .myanmar ? "\(daysStr) ရက်" : "\(daysStr)d")
+                .font(.system(size: 22, weight: .bold).monospacedDigit())
+                .foregroundStyle(ThemeTokens.vermilion)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .background(ThemeTokens.vermilionSoft.opacity(0.65))
     }
 }

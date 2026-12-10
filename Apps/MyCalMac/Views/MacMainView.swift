@@ -17,7 +17,6 @@ struct MacMainView: View {
     @State private var showSearch: Bool = false
     @State private var showQuickAdd: Bool = false
     @State private var showICSExport: Bool = false
-    @State private var showLunarEventEditor: Bool = false
 
     private static let monthYearFormatter: DateFormatter = {
         let fmt = DateFormatter()
@@ -48,7 +47,7 @@ struct MacMainView: View {
                         if showInspector {
                             Divider()
                             MacDayInspectorView(selectedDate: selectedDate)
-                                .frame(width: 340)
+                                .frame(width: 324)
                         }
                     }
                 case .year:
@@ -69,7 +68,7 @@ struct MacMainView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(nsColor: .windowBackgroundColor))
+            .background(ThemeTokens.canvas)
             .navigationTitle("")
             .toolbar {
                 ToolbarItem(placement: .navigation) {
@@ -161,12 +160,6 @@ struct MacMainView: View {
                         }
                         .keyboardShortcut("j", modifiers: .command)
 
-                        Button {
-                            showLunarEventEditor = true
-                        } label: {
-                            Label(settings.language == .myanmar ? "မြန်မာရက်ပွဲ ထည့်ရန်" : "New Personal Lunar Event", systemImage: "sparkles")
-                        }
-
                         Divider()
 
                         Button {
@@ -240,10 +233,6 @@ struct MacMainView: View {
             }
             .sheet(isPresented: $showICSExport) {
                 ICSExportSheet()
-                    .environment(settings)
-            }
-            .sheet(isPresented: $showLunarEventEditor) {
-                LunarEventEditorSheet(initialDate: selectedDate)
                     .environment(settings)
             }
             .onChange(of: selectedDate) { _, newDate in

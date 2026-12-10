@@ -33,15 +33,15 @@ public enum NumeralStyle: String, CaseIterable, Sendable, Codable {
 }
 
 public enum AppTheme: String, CaseIterable, Sendable, Codable {
-    case system = "system"
     case light = "light"
     case dark = "dark"
+    case system = "system"
 
     public var displayName: String {
         switch self {
-        case .system: return "System (Adaptive)"
-        case .light: return "Light"
+        case .light: return "Light (Default)"
         case .dark: return "Dark"
+        case .system: return "System (Adaptive)"
         }
     }
 }
