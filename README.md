@@ -1,8 +1,18 @@
-# MyCal (`မြန်မာပြက္ခဒိန်`)
+<p align="center">
+  <img src="design/app_icon_readme.png" width="128" height="128" alt="MyCal App Icon" />
+</p>
 
-Native Myanmar Calendar for macOS, iOS, iPadOS, and Apple Watch.
+<h1 align="center">MyCal (<code>မြန်မာပြက္ခဒိန်</code>)</h1>
 
-[![Download on the App Store](https://img.shields.io/badge/App_Store-Download_MyCal-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/sg/app/mycal-myanmar-calendar/id6840354277)
+<p align="center">
+  Native Myanmar Calendar for macOS, iOS, iPadOS, and Apple Watch.
+</p>
+
+<p align="center">
+  <a href="https://apps.apple.com/sg/app/mycal-myanmar-calendar/id6840354277">
+    <img src="https://img.shields.io/badge/App_Store-Download_MyCal-0D96F6?logo=apple&logoColor=white" alt="Download on the App Store" />
+  </a>
+</p>
 
 ## Install
 
@@ -13,16 +23,15 @@ Native Myanmar Calendar for macOS, iOS, iPadOS, and Apple Watch.
 
 - **Myanmar & Gregorian Calendar**: Zero-dependency Swift 6 conversion engine covering Thingyan, Watat, Moon Phases, Sabbath days, Yatyaza, Pyathada, Mahabote, Nagahle, and Baydin numerology.
 - **Myanmar Public Holidays**: Includes official Myanmar holidays, Thingyan, Thadingyut & Tazaungdaing periods, Kayin New Year, dynamic Chinese New Year, and annual announced holidays.
-- **Personal Lunar Events**: Create and track recurring Myanmar lunar-date birthdays, anniversaries, and observances across macOS, iOS, and Apple Watch.
-- **Search, Jump & Export**: Unified search across dates, holidays, and events; Jump to Date for Gregorian or Myanmar dates; `.ics` calendar export; monthly calendar printing; and `mycal://` deep link sharing.
-- **Apple Ecosystem Native**: macOS Menu Bar popover & desktop widgets, iOS/iPadOS Home & Lock Screen widgets, independent Apple Watch app & complications, Apple Calendar (EventKit) overlays, granular lunar reminders, and adaptive Light/Dark themes in English and Myanmar.
+- **Search, Jump & Export**: Unified search across dates and holidays; Jump to Date for Gregorian or Myanmar dates; `.ics` calendar export; monthly calendar printing; and `mycal://` deep link sharing.
+- **Apple Ecosystem Native**: Light-first Celestial Paper & Liquid Glass UI (with opt-in Dark and System modes), macOS Menu Bar popover & desktop widgets, iOS/iPadOS Home & Lock Screen widgets, independent Apple Watch app & complications, Apple Calendar (EventKit) overlays, granular lunar reminders, and bilingual English & Myanmar localization.
 
 ## Structure
 
 - `Packages/MyCalCore` — Zero-dependency Swift 6 package (Gregorian ↔ Myanmar conversion, Thingyan, Watat, Almanac, Holidays, Baydin).
-- `Shared/` — Adaptive Light/Dark design tokens, `Noto Sans Myanmar` typography, Liquid Glass modifiers, localization (`EN`/`MY`), EventKit & notification schedulers, `PrivacyInfo.xcprivacy`.
+- `Shared/` — Light-first Celestial Paper & Dark design tokens, `Noto Sans Myanmar` typography, Liquid Glass modifiers, localization (`EN`/`MY`), EventKit & notification schedulers, `PrivacyInfo.xcprivacy`.
 - `Apps/` — `MyCalMac` (+ Menu Bar + Widgets), `MyCaliOS` (+ Home/Lock Screen Widgets + embedded independent `MyCalWatch` + Complications).
-- `design/` — FigCraft master (`mycal.figcraft`, `app_icon.figcraft`) and exported references.
+- `design/` — Saffron Bodhi & Moon vector masters (`app_icon_saffron_bodhi*.svg`), README icon, and FigCraft sources.
 
 ## Build & Test
 
