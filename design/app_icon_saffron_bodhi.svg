@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-saffron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DC6D1E"/>
+      <stop offset="52%" stop-color="#A63B10"/>
+      <stop offset="100%" stop-color="#6B1C08"/>
+    </linearGradient>
+    <radialGradient id="bg-saffron-glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#F6C44E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F6C44E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leaf-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF5CC"/>
+      <stop offset="52%" stop-color="#F6C44E"/>
+      <stop offset="100%" stop-color="#CC7F12"/>
+    </linearGradient>
+    <radialGradient id="moon-glow" cx="38%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#FFF4C8"/>
+      <stop offset="100%" stop-color="#F5C451"/>
+    </radialGradient>
+    <filter id="leaf-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#4A1104" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg-saffron)"/>
+  <rect width="1024" height="1024" fill="url(#bg-saffron-glow)"/>
+  <circle cx="512" cy="524" r="356" fill="none" stroke="#FFF2BD" stroke-width="5" opacity="0.20"/>
+  <g filter="url(#leaf-shadow)">
+    <path d="M512 152 C528 236 632 296 720 392 C790 468 794 602 714 692 C648 766 552 760 512 722 C472 760 376 766 310 692 C230 602 234 468 304 392 C392 296 496 236 512 152 Z" fill="url(#leaf-gold)"/>
+    <path d="M512 714 L512 862" stroke="url(#leaf-gold)" stroke-width="28" stroke-linecap="round"/>
+  </g>
+  <circle cx="512" cy="512" r="110" fill="#8C2B0D"/>
+  <circle cx="512" cy="512" r="76" fill="url(#moon-glow)"/>
+  <line x1="512" y1="236" x2="512" y2="374" stroke="#8C2B0D" stroke-width="14" stroke-linecap="round" opacity="0.62"/>
+  <line x1="512" y1="640" x2="512" y2="714" stroke="#8C2B0D" stroke-width="14" stroke-linecap="round" opacity="0.62"/>
+</svg>

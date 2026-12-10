@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-tinted" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2A2A2C"/>
+      <stop offset="100%" stop-color="#121214"/>
+    </linearGradient>
+    <linearGradient id="leaf-mono" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#C8C8CC"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg-tinted)"/>
+  <path d="M512 152 C528 236 632 296 720 392 C790 468 794 602 714 692 C648 766 552 760 512 722 C472 760 376 766 310 692 C230 602 234 468 304 392 C392 296 496 236 512 152 Z" fill="url(#leaf-mono)"/>
+  <path d="M512 714 L512 862" stroke="url(#leaf-mono)" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="110" fill="#1C1C1E"/>
+  <circle cx="512" cy="512" r="76" fill="#FFFFFF"/>
+  <line x1="512" y1="236" x2="512" y2="374" stroke="#1C1C1E" stroke-width="14" stroke-linecap="round" opacity="0.72"/>
+  <line x1="512" y1="640" x2="512" y2="714" stroke="#1C1C1E" stroke-width="14" stroke-linecap="round" opacity="0.72"/>
+</svg>

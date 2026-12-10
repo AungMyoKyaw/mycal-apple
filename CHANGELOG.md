@@ -5,6 +5,7 @@ All notable changes to MyCal will be documented in this file.
 ## [2.0.0] - 2026-12-10
 
 ### Changed
+- **App Icon (Saffron Bodhi & Moon)**: New Myanmar Buddhist heritage app icon across iOS (Default, Dark, and Tinted/Liquid Glass), macOS, and watchOS (`Shared/Assets.xcassets/AppIcon.appiconset/`).
 - **Celestial Paper & Liquid Glass Redesign**: Rebuilt the entire iOS, macOS, Menu Bar, Widget, and watchOS visual system around Light-First Warm Alabaster Paper (`#F8F7F4`), crisp hairline month grids, and separated semantic color tokens (Ink Today badge, Celestial Blue selection/controls, Pagoda Gold Full Moon & Sabbath, Burmese Lacquer Vermilion Holidays/Sundays).
 - **Light Mode Default**: App now defaults to Light Mode on first launch, with `Dark` and `System` available as opt-in preferences in Settings (watchOS remains OLED black).
 - **Streamlined 3-Tab iOS Navigation**: Focused iOS around `Calendar`, `Today`, and `Converter` with Settings cleanly tucked into the top bar, an instant Next Sabbath & Full Moon radar strip, and a unified Day Detail card.

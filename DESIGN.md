@@ -50,3 +50,8 @@ colors:
 3. `screens/ios-converter-baydin.html` (390×884) — Bidirectional Date Converter + Instant Result Card + Full Baydin Birth Profile
 4. `screens/macos-main-light.html` (1440×900) — Tahoe Unified Window + Editorial Hairline Month Grid + Serene 324px Day Inspector
 5. `screens/macos-menubar-watch.html` (1280×884) — Light Menu Bar Popover + Light iOS Home Screen Widgets + OLED watchOS 26 Companion
+
+## App Icon — Saffron Bodhi & Moon (သင်္ကန်းရောင် ဗောဓိညောင်ရွက်)
+
+- **Concept**: Monastic robe saffron gradient (`#DC6D1E` → `#A63B10` → `#6B1C08`), Pagoda Gold Bodhi leaf (`#FFF5CC` → `#F6C44E` → `#CC7F12`), and a glowing Uposatha full moon (`#FFF4C8`) at its center.
+- **Variants**: Default Light (iOS/macOS/watchOS), iOS Dark Appearance (`icon_1024_dark.png`), and iOS Tinted/Liquid Glass (`icon_1024_tinted.png`). All exported as opaque RGB PNGs in `Shared/Assets.xcassets/AppIcon.appiconset/` from `design/app_icon_saffron_bodhi*.svg`.
