@@ -33,3 +33,6 @@ design/run.jsonl
 *.key
 *.mobileprovision
 Signing.xcconfig
+
+# Playwright CLI
+.playwright-cli/
